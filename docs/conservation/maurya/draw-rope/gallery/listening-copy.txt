@@ -1,3 +1,5 @@
+[room tone]
 Why are the buckets different sizes?
-[pause]
+[three beats]
 The little one is a cup for people on foot.
+[fade]
