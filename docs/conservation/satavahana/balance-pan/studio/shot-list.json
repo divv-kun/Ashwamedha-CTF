@@ -4,5 +4,11 @@
     "view": "wide",
     "subject": "river office",
     "light": "window"
+  },
+  {
+    "take": 2,
+    "view": "detail",
+    "subject": "balance pan",
+    "light": "raking"
   }
 ]
