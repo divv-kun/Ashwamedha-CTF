@@ -1,3 +1,5 @@
+[room tone]
 Why does each side carry a different load?
-[pause]
+[three beats]
 The cooking pot rides inside the smaller bale.
+[fade]
