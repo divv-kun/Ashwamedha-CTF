@@ -1,3 +1,5 @@
+[room tone]
 Is the mouth an animal?
-[pause]
+[three beats]
 There is still a row of teeth on the underside.
+[fade]
