@@ -1,3 +1,5 @@
+[room tone]
 Can one hear the landing in fog?
-[pause]
+[three beats]
 Listen for the falling note after the ropes pull tight.
+[fade]
