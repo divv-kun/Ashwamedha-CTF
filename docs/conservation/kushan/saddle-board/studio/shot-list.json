@@ -10,5 +10,11 @@
     "view": "detail",
     "subject": "saddle board",
     "light": "raking"
+  },
+  {
+    "take": 3,
+    "view": "reverse",
+    "subject": "felt canopy",
+    "light": "screened"
   }
 ]
