@@ -1,3 +1,5 @@
+[room tone]
 What made the parallel grooves?
-[pause]
+[three beats]
 The runners still fit them at the turn.
+[fade]
