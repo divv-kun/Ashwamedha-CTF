@@ -10,5 +10,11 @@
     "view": "detail",
     "subject": "balance pan",
     "light": "raking"
+  },
+  {
+    "take": 3,
+    "view": "reverse",
+    "subject": "punched coin",
+    "light": "screened"
   }
 ]
