@@ -1,0 +1,4 @@
+From the aisle
+[door]---[ring fastener]---[copper ring]
+               |
+           [bench]
