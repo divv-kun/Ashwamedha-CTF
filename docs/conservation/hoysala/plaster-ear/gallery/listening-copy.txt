@@ -1,3 +1,5 @@
+[room tone]
 Was the ear carved separately?
-[pause]
+[three beats]
 Follow the ridge where it meets the old repair.
+[fade]
