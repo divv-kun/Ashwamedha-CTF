@@ -1,3 +1,5 @@
+[room tone]
 Does the loose edge need another stitch?
-[pause]
+[three beats]
 The extra room lets the leaf turn without a crease.
+[fade]
