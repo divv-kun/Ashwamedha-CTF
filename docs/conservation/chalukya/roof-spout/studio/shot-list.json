@@ -4,5 +4,11 @@
     "view": "wide",
     "subject": "upper gallery",
     "light": "window"
+  },
+  {
+    "take": 2,
+    "view": "detail",
+    "subject": "roof spout",
+    "light": "raking"
   }
 ]
