@@ -1,0 +1,4 @@
+From the aisle
+[door]---[stone sled]---[granite wheel]
+               |
+           [bench]
