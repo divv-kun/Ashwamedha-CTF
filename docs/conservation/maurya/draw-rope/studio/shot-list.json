@@ -4,5 +4,11 @@
     "view": "wide",
     "subject": "east well",
     "light": "window"
+  },
+  {
+    "take": 2,
+    "view": "detail",
+    "subject": "draw rope",
+    "light": "raking"
   }
 ]
