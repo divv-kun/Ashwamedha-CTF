@@ -4,5 +4,11 @@
     "view": "wide",
     "subject": "observatory roof",
     "light": "window"
+  },
+  {
+    "take": 2,
+    "view": "detail",
+    "subject": "brass sight",
+    "light": "raking"
   }
 ]
