@@ -1,3 +1,5 @@
+[room tone]
 Which way does the dial face?
-[pause]
+[three beats]
 Look at the peg next to the longest groove.
+[fade]
