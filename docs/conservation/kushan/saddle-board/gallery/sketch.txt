@@ -1,0 +1,4 @@
+From the aisle
+[door]---[saddle board]---[felt canopy]
+               |
+           [bench]
