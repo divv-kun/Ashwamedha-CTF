@@ -4,5 +4,11 @@
     "view": "wide",
     "subject": "binding bench",
     "light": "window"
+  },
+  {
+    "take": 2,
+    "view": "detail",
+    "subject": "thread guide",
+    "light": "raking"
   }
 ]
