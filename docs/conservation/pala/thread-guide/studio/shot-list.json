@@ -10,5 +10,11 @@
     "view": "detail",
     "subject": "thread guide",
     "light": "raking"
+  },
+  {
+    "take": 3,
+    "view": "reverse",
+    "subject": "copper clasp",
+    "light": "screened"
   }
 ]
