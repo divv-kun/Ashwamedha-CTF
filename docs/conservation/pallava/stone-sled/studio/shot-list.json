@@ -4,5 +4,11 @@
     "view": "wide",
     "subject": "quarry ramp",
     "light": "window"
+  },
+  {
+    "take": 2,
+    "view": "detail",
+    "subject": "stone sled",
+    "light": "raking"
   }
 ]
