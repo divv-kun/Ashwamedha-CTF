@@ -1,0 +1,7 @@
+{
+  "location": "south wharf",
+  "subject": "ferry bell",
+  "channels": 2,
+  "rate": 48000,
+  "roomSeconds": 16
+}
