@@ -4,5 +4,11 @@
     "view": "wide",
     "subject": "spice loft",
     "light": "window"
+  },
+  {
+    "take": 2,
+    "view": "detail",
+    "subject": "pepper scoop",
+    "light": "raking"
   }
 ]
