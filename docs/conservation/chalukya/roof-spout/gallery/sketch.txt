@@ -1,0 +1,4 @@
+From the aisle
+[door]---[roof spout]---[stepped lintel]
+               |
+           [bench]
