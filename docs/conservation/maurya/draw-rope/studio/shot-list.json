@@ -10,5 +10,11 @@
     "view": "detail",
     "subject": "draw rope",
     "light": "raking"
+  },
+  {
+    "take": 3,
+    "view": "reverse",
+    "subject": "lion capital",
+    "light": "screened"
   }
 ]
