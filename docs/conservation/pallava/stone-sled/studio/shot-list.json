@@ -10,5 +10,11 @@
     "view": "detail",
     "subject": "stone sled",
     "light": "raking"
+  },
+  {
+    "take": 3,
+    "view": "reverse",
+    "subject": "granite wheel",
+    "light": "screened"
   }
 ]
