@@ -1,3 +1,5 @@
+[room tone]
 Why weigh the same basket twice?
-[pause]
+[three beats]
 The first weighing includes the damp cloth.
+[fade]
