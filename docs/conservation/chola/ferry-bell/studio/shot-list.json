@@ -10,5 +10,11 @@
     "view": "detail",
     "subject": "ferry bell",
     "light": "raking"
+  },
+  {
+    "take": 3,
+    "view": "reverse",
+    "subject": "outrigger sail",
+    "light": "screened"
   }
 ]
