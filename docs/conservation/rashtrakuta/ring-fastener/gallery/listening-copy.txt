@@ -1,3 +1,5 @@
+[room tone]
 How many bearers carried the chest?
-[pause]
+[three beats]
 Two on level ground. A third followed on the stair.
+[fade]
