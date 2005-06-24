@@ -10,5 +10,11 @@
     "view": "detail",
     "subject": "plaster ear",
     "light": "raking"
+  },
+  {
+    "take": 3,
+    "view": "reverse",
+    "subject": "soapstone elephant",
+    "light": "screened"
   }
 ]
