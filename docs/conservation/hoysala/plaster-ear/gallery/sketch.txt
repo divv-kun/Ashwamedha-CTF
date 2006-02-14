@@ -1,0 +1,4 @@
+From the aisle
+[door]---[plaster ear]---[soapstone elephant]
+               |
+           [bench]
