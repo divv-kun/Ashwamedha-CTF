@@ -10,5 +10,11 @@
     "view": "detail",
     "subject": "copper gauge",
     "light": "raking"
+  },
+  {
+    "take": 3,
+    "view": "reverse",
+    "subject": "lotus sluice",
+    "light": "screened"
   }
 ]
