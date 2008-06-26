@@ -1,3 +1,5 @@
+[room tone]
 Why two marks at the same height?
-[pause]
+[three beats]
 One belongs to the older bank before the stone facing.
+[fade]
