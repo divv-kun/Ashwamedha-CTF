@@ -1,0 +1,4 @@
+From the aisle
+[door]---[copper gauge]---[lotus sluice]
+               |
+           [bench]
