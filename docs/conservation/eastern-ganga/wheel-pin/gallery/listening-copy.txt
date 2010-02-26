@@ -1,3 +1,5 @@
+[room tone]
 Does the wheel still turn?
-[pause]
+[three beats]
 The axle is fixed. Only the light travels.
+[fade]
