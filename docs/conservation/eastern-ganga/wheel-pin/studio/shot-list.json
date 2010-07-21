@@ -4,5 +4,11 @@
     "view": "wide",
     "subject": "wheel court",
     "light": "window"
+  },
+  {
+    "take": 2,
+    "view": "detail",
+    "subject": "wheel pin",
+    "light": "raking"
   }
 ]
