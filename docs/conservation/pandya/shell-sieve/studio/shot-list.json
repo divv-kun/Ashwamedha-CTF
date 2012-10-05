@@ -10,5 +10,11 @@
     "view": "detail",
     "subject": "shell sieve",
     "light": "raking"
+  },
+  {
+    "take": 3,
+    "view": "reverse",
+    "subject": "paired fish",
+    "light": "screened"
   }
 ]
