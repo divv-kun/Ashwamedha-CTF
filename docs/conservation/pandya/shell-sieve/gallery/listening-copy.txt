@@ -1,3 +1,5 @@
+[room tone]
 Why keep both halves of an empty shell?
-[pause]
+[three beats]
 The hinge identifies the tray it came in.
+[fade]
