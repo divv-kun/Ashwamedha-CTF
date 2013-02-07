@@ -1,0 +1,4 @@
+From the aisle
+[door]---[shell sieve]---[paired fish]
+               |
+           [bench]
