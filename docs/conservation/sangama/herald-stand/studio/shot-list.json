@@ -4,5 +4,11 @@
     "view": "wide",
     "subject": "council tank",
     "light": "window"
+  },
+  {
+    "take": 2,
+    "view": "detail",
+    "subject": "herald stand",
+    "light": "raking"
   }
 ]
