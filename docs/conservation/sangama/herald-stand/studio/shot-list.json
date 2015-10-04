@@ -10,5 +10,11 @@
     "view": "detail",
     "subject": "herald stand",
     "light": "raking"
+  },
+  {
+    "take": 3,
+    "view": "reverse",
+    "subject": "court parasol",
+    "light": "screened"
   }
 ]
