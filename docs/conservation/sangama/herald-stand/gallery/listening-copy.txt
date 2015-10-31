@@ -1,3 +1,5 @@
+[room tone]
 Why are the men facing away from one another?
-[pause]
+[three beats]
 A late reply sounds like a second order in the square.
+[fade]
