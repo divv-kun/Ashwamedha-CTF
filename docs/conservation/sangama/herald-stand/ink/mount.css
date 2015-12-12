@@ -1,1 +1,2 @@
 .mount { background: #8D4162; }
+@media print { .mount { color: black; background: white; border: 1pt solid; } }
