@@ -1,317 +1,313 @@
 /**
- * THE TRIALS OF THE REALM: a royal processional corridor.
+ * COMPETITION FORMAT · THE FIVE SACRED DIYAS
  *
- * Every milestone of the competition stands as its own carved stone stele
- * along the corridor floor, joined by a thin antique-brass inlay that is
- * laid in as you scroll. Steles light up as the inlay reaches them; the
- * next upcoming milestone keeps a warm lamp burning above it. Behind them
- * the corridor recedes through a sequence of cusped arches to a vanishing
- * point. The two official stages are detailed below.
+ * A palace corridor at dusk with five brass lamps along a sandstone path,
+ * one for each stage of the competition. The section pins while the
+ * visitor scrolls through it (ordinary page scroll, never hijacked): the
+ * camera walks the path, each lamp catches flame as its stage is reached
+ * and stays burning, and the stage's details are read beside it. At the
+ * end all five burn together.
+ *
+ * Reduced motion: no pinning; one still view of the five lit lamps and
+ * every stage laid out below. No WebGL (or a 'lite' device): the same
+ * layout with drawn lamps.
  */
-import { useRef, useState } from 'react'
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { lazy, Suspense, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion'
 import SectionHeading from '../shared/SectionHeading'
 import Pending from '../shared/Pending'
-import { FramedPanel } from '../shared/Ornament'
-import { cuspedArchPath } from '../shared/Architecture'
 import { competitionConfig } from '../../config/competitionConfig'
 import { eventConfig } from '../../config/eventConfig'
 import { useNextMilestone } from '../../hooks/useCountdown'
-import { formatEventDate, formatShortDate } from '../../utils/links'
+import { getDeviceProfile } from '../../hooks/useDeviceTier'
+import { formatEventDate } from '../../utils/links'
+import { FINALE, IGNITE_LEAD, progressAt, stageAt } from '../../three/scenes/diyaTimeline'
 
+const DiyaPathway = lazy(() => import('../../three/scenes/DiyaPathway'))
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V']
 const dateOf = (key) => formatEventDate(eventConfig.dates[key])
-const MILESTONES = competitionConfig.milestones.map((m) => ({ ...m, iso: eventConfig.dates[m.key] }))
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII']
 
-/* ───────────── The corridor in perspective ───────────── */
+/** The five stages: each milestone, with its round's full details where it has one. */
+const STAGES = competitionConfig.milestones.map((m) => ({
+  ...m,
+  iso: eventConfig.dates[m.key],
+  round: competitionConfig.rounds.find((r) => r.dateKey === m.key) ?? null,
+}))
+const N = STAGES.length
 
-/** Arches receding to a vanishing point, with the floor joints converging beneath them. */
-function CorridorDepth() {
-  const W = 1200
-  const H = 620
-  const vx = W / 2
-  const vy = H * 0.5
-  const arches = [1, 0.74, 0.54, 0.39, 0.28, 0.2]
+/* ───────────── what is read beside each lamp ───────────── */
+
+function StageText({ s, i, next, compact = false }) {
+  const r = s.round
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden>
-      <defs>
-        <radialGradient id="corr-glow" cx="50%" cy="50%" r="40%">
-          <stop offset="0" stopColor="#f2c98a" stopOpacity="0.35" />
-          <stop offset="0.5" stopColor="#a8622e" stopOpacity="0.12" />
-          <stop offset="1" stopColor="#000" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="corr-floor" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2a1d13" stopOpacity="0" />
-          <stop offset="1" stopColor="#3a2a1c" stopOpacity="0.7" />
-        </linearGradient>
-      </defs>
-      {/* far light at the end of the corridor */}
-      <rect width={W} height={H} fill="url(#corr-glow)" />
-      {/* floor */}
-      <path d={`M0 ${H} L${vx} ${vy} L${W} ${H} Z`} fill="url(#corr-floor)" />
-      {Array.from({ length: 13 }, (_, i) => {
-        const x = (i / 12) * W
-        return <path key={i} d={`M${x} ${H} L${vx} ${vy}`} stroke="rgba(0,0,0,.35)" strokeWidth="1" />
-      })}
-      {arches.map((s, i) => {
-        const aw = 1000 * s
-        const ah = 560 * s
-        const x = vx - aw / 2
-        const y = vy - ah * 0.62
-        const pier = 34 * s
-        // floor course at the foot of each arch
-        const fy = y + ah
-        return (
-          <g key={i} opacity={1 - i * 0.12}>
-            <path d={`M${vx - (vx * (fy - vy)) / (H - vy)} ${fy} H${vx + (vx * (fy - vy)) / (H - vy)}`} stroke="rgba(0,0,0,.4)" strokeWidth="1" />
-            {/* piers */}
-            <rect x={x - pier} y={y + ah * 0.3} width={pier} height={ah * 0.7} fill="#1d140e" />
-            <rect x={x + aw} y={y + ah * 0.3} width={pier} height={ah * 0.7} fill="#1d140e" />
-            <path
-              d={cuspedArchPath(aw, ah * 0.72, 9)}
-              transform={`translate(${x} ${y + ah * 0.28})`}
-              fill="none"
-              stroke="rgba(214,170,104,.32)"
-              strokeWidth={Math.max(0.6, 1.6 * s)}
-            />
-            <path
-              d={`M${x - pier} ${y + ah * 0.3} H${x + aw + pier}`}
-              stroke="rgba(214,170,104,.22)"
-              strokeWidth={Math.max(0.5, 3 * s)}
-            />
-          </g>
-        )
-      })}
-    </svg>
+    <div>
+      <p className="type-label tracking-[0.3em] text-gold/80">
+        Stage {ROMAN[i]} <span className="text-gold/40">of {ROMAN[N - 1]}</span>
+      </p>
+      <h3 className={`mt-2 font-display tracking-[0.08em] text-ivory uppercase ${compact ? 'text-xl' : 'text-[clamp(1.4rem,1.1rem+1vw,2.1rem)]'}`}>
+        {s.label}
+      </h3>
+      <p className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <span className={`font-serif text-gold-warm ${compact ? 'text-lg' : 'text-xl'}`}>
+          <Pending value={s.iso ? formatEventDate(s.iso) : null} />
+        </span>
+        {next?.key === s.key && (
+          <span className="type-label inline-flex items-center gap-2 tracking-[0.3em] text-brass-light">
+            <span className="h-1.5 w-1.5 rotate-45 bg-brass-light" aria-hidden /> Next on the path
+          </span>
+        )}
+      </p>
+      {s.place && <p className="type-note mt-0.5 text-sand/85">{s.place}</p>}
+
+      {r && (
+        <div className={`border-t border-brass/30 ${compact ? 'mt-3 pt-3 md:mt-4 md:pt-4' : 'mt-4 pt-4'}`}>
+          <p className="font-serif text-xl text-gold-warm italic">{r.title}</p>
+          <p className="type-note mt-1 text-sand/90">{r.summary}</p>
+          <dl className={`grid grid-cols-2 gap-x-6 ${compact ? 'mt-2 gap-y-1 md:mt-3 md:gap-y-2' : 'mt-3 gap-y-2'}`}>
+            {r.details.map((d) => (
+              <div key={d.label} className="border-b border-brass/15 pb-1">
+                <dt className="type-label text-sand/80">{d.label}</dt>
+                <dd className="font-serif text-[1.02rem] leading-snug text-ivory">
+                  <Pending value={d.dateKey ? dateOf(d.dateKey) : d.value} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+    </div>
   )
 }
 
-/* ───────────── A carved stone marker ───────────── */
-
-/** Stele outline: an ogee top with two shoulders, cut from a single block. */
-const STELE = 'M8 236 V70 Q8 56 20 50 Q26 26 50 14 Q60 8 60 0 Q60 8 70 14 Q94 26 100 50 Q112 56 112 70 V236 Z'
-
-function Stele({ m, index, lit, active }) {
+/** The five numerals, warmed as their lamps are lit; each one walks the visitor to its lamp. */
+function LampIndex({ lit, active, onGo }) {
   return (
-    <div className="relative mx-auto w-full max-w-[150px]">
-      {/* the lamp above the active stele */}
-      <div
-        className={`pointer-events-none absolute -top-16 left-1/2 h-40 w-40 -translate-x-1/2 rounded-full transition-opacity duration-1000 ${
-          active ? 'opacity-100' : 'opacity-0'
-        }`}
-        style={{ background: 'radial-gradient(circle, rgba(255,204,130,.34), rgba(255,170,90,.08) 45%, transparent 70%)' }}
-        aria-hidden
-      />
-      {active && (
-        <span
-          className="absolute -top-7 left-1/2 block h-3 w-2 -translate-x-1/2 rounded-[50%_50%_45%_45%] bg-[radial-gradient(circle_at_50%_70%,#fff3cf,#f3b55f_55%,#b4561f)]"
-          style={{ animation: 'flicker 2.4s ease-in-out infinite' }}
-          aria-hidden
-        />
-      )}
-      <div className="relative aspect-[120/236]">
-        <svg viewBox="0 0 120 236" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
-          <defs>
-            <linearGradient id={`stele-${index}`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor={lit ? '#5a4330' : '#3d2e21'} />
-              <stop offset="0.55" stopColor={lit ? '#45331f' : '#2e2219'} />
-              <stop offset="1" stopColor="#21180f" />
-            </linearGradient>
-          </defs>
-          <ellipse cx="60" cy="238" rx="62" ry="6" fill="rgba(0,0,0,.6)" />
-          <path d={STELE} fill={`url(#stele-${index})`} style={{ transition: 'fill 0.8s' }} />
-          <path d={STELE} fill="none" stroke="rgba(255,228,186,.14)" strokeWidth="1" />
-          {/* recessed panel with a brass inlay border */}
-          <path
-            d="M20 226 V78 Q20 66 30 62 Q36 42 60 28 Q84 42 90 62 Q100 66 100 78 V226 Z"
-            fill="rgba(0,0,0,.28)"
-            stroke={lit ? 'rgba(214,176,112,.75)' : 'rgba(176,141,79,.32)'}
-            strokeWidth="1"
-            style={{ transition: 'stroke 0.8s' }}
-          />
-          {/* lotus boss at the crown */}
-          <g transform="translate(60 46)" fill={lit ? '#d6b070' : '#8f6f3a'} style={{ transition: 'fill 0.8s' }}>
-            <path d="M0 -9 Q4 -2 0 6 Q-4 -2 0 -9Z" />
-            <path d="M0 6 Q-9 4 -11 -3 Q-4 -2 0 6Z M0 6 Q9 4 11 -3 Q4 -2 0 6Z" opacity="0.75" />
-          </g>
-          {/* plinth */}
-          <rect x="2" y="226" width="116" height="10" fill="#2a1f16" />
-          <rect x="2" y="226" width="116" height="1" fill="rgba(255,228,186,.12)" />
-        </svg>
-        <div className="absolute inset-x-[20%] top-[30%] bottom-[8%] flex flex-col items-center text-center">
+    <div className="flex items-center gap-1.5" role="group" aria-label="Go to stage">
+      {STAGES.map((s, i) => (
+        <button
+          key={s.key}
+          type="button"
+          onClick={() => onGo(i)}
+          aria-label={`Stage ${i + 1}: ${s.label}`}
+          aria-current={i === active ? 'step' : undefined}
+          className={`relative grid h-8 min-w-8 place-items-center px-1 font-display text-sm transition-colors duration-700 ${
+            i <= lit ? 'text-gold-warm' : 'text-sand/40 hover:text-sand/70'
+          }`}
+        >
+          {ROMAN[i]}
           <span
-            className={`font-display text-[clamp(1.3rem,1.1rem+0.6vw,1.7rem)] leading-none transition-colors duration-700 ${
-              lit ? 'text-metal' : 'text-brass/70'
+            className={`absolute -bottom-0.5 left-1/2 h-px -translate-x-1/2 bg-brass-light transition-all duration-500 ${
+              i === active ? 'w-5 opacity-100' : 'w-0 opacity-0'
             }`}
-          >
-            {ROMAN[index]}
-          </span>
-          <span className="mt-3 h-px w-6 bg-brass/50" aria-hidden />
+            aria-hidden
+          />
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/* ───────────── the walk ───────────── */
+
+function PinnedCorridor({ next, quality }) {
+  const track = useRef(null)
+  const { scrollYProgress } = useScroll({ target: track, offset: ['start start', 'end end'] })
+  const [state, setState] = useState({ active: 0, lit: -1, finale: false, hint: true })
+
+  useMotionValueEvent(scrollYProgress, 'change', (p) => {
+    const f = stageAt(p)
+    const nextState = {
+      active: Math.min(N - 1, Math.max(0, Math.round(f))),
+      lit: Math.min(N - 1, Math.floor(f + IGNITE_LEAD)),
+      finale: f > FINALE + 0.15,
+      hint: f < -0.2,
+    }
+    setState((s) =>
+      s.active === nextState.active && s.lit === nextState.lit && s.finale === nextState.finale && s.hint === nextState.hint ? s : nextState,
+    )
+  })
+
+  const go = (i) => {
+    const el = track.current
+    const top = el.getBoundingClientRect().top + window.scrollY
+    const run = el.offsetHeight - window.innerHeight
+    window.scrollTo({ top: top + progressAt(i) * run, behavior: 'smooth' })
+  }
+
+  const s = STAGES[state.active]
+
+  return (
+    <div ref={track} className="relative h-[560vh] md:h-[500vh]">
+      <div className="sticky top-0 h-svh overflow-hidden">
+        {/* the corridor: full bleed on desktop, the upper part of the screen on phones */}
+        <div className="absolute inset-x-0 top-0 h-[50%] md:h-full">
+          <Suspense fallback={<div className="h-full w-full bg-[#140d0b]" />}>
+            <DiyaPathway progress={scrollYProgress} quality={quality} className="h-full w-full" />
+          </Suspense>
+          {/* soften the edges into the page */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-charcoal to-transparent" aria-hidden />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-charcoal to-transparent md:h-32" aria-hidden />
+          <motion.div
+            className="pointer-events-none absolute inset-y-0 left-0 hidden w-[52%] bg-linear-to-r from-charcoal/95 via-charcoal/70 to-transparent md:block"
+            animate={{ opacity: state.finale ? 0 : 1 }}
+            transition={{ duration: 1.2 }}
+            aria-hidden
+          />
         </div>
+
+        {/* the stage beside the lamp */}
+        <motion.div
+          className="absolute inset-x-0 bottom-0 top-[46%] px-5 pb-24 sm:px-8 md:inset-y-0 md:top-0 md:right-auto md:flex md:w-[min(46%,560px)] md:items-center md:pb-0 md:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]"
+          animate={{ opacity: state.finale ? 0 : 1, x: state.finale ? -24 : 0 }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          style={{ pointerEvents: state.finale ? 'none' : undefined }}
+        >
+          <div className="w-full max-w-md" aria-hidden>
+            <div className="grid">
+              <AnimatePresence initial={false}>
+                <motion.div
+                  key={s.key}
+                  className="col-start-1 row-start-1"
+                  initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  exit={{ opacity: 0, y: -12, filter: 'blur(4px)' }}
+                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <StageText s={s} i={state.active} next={next} compact />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* stage index, bottom right on desktop; hidden on phones where space is for the text */}
+        <div className="absolute right-[max(2rem,calc((100vw-80rem)/2+2rem))] bottom-8 hidden md:block">
+          <LampIndex lit={state.lit} active={state.active} onGo={go} />
+        </div>
+
+        {/* first-visit cue */}
+        <motion.p
+          className="type-label pointer-events-none absolute top-[40%] left-1/2 -translate-x-1/2 tracking-[0.25em] whitespace-nowrap text-gold-warm/80 md:top-auto md:bottom-10 md:tracking-[0.35em]"
+          animate={{ opacity: state.hint ? 1 : 0 }}
+          transition={{ duration: 0.6 }}
+          aria-hidden
+        >
+          Scroll to light the lamps
+        </motion.p>
+
+        {/* closing line once all five burn */}
+        <motion.p
+          className="pointer-events-none absolute inset-x-0 bottom-[12%] text-center font-serif text-[clamp(1.3rem,1rem+1vw,2rem)] text-gold-warm italic md:bottom-16"
+          animate={{ opacity: state.finale ? 1 : 0, y: state.finale ? 0 : 10 }}
+          transition={{ duration: 1.1, delay: state.finale ? 0.4 : 0 }}
+          aria-hidden
+        >
+          Five lamps lit. The path to the crown is open.
+        </motion.p>
       </div>
     </div>
   )
 }
 
-/* ───────────── The section ───────────── */
+/* ───────────── still and drawn versions ───────────── */
+
+/** A drawn brass diya for devices without WebGL. */
+function DiyaGlyph({ lit = true, still }) {
+  return (
+    <svg viewBox="0 0 80 80" className="h-16 w-16 overflow-visible" aria-hidden>
+      <defs>
+        <linearGradient id="glyph-brass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#e6c483" />
+          <stop offset="0.45" stopColor="#b48541" />
+          <stop offset="1" stopColor="#5e421f" />
+        </linearGradient>
+        <radialGradient id="glyph-flame" cx="50%" cy="75%" r="70%">
+          <stop offset="0" stopColor="#fff6d8" />
+          <stop offset="0.45" stopColor="#ffc15a" />
+          <stop offset="1" stopColor="#e2561a" />
+        </radialGradient>
+        <radialGradient id="glyph-glow">
+          <stop offset="0" stopColor="#ffb662" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#ffb662" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {lit && <circle cx="58" cy="34" r="26" fill="url(#glyph-glow)" />}
+      <path d="M26 78 h28 l-4 -6 h-20 z M36 72 v-10 h8 v10 z" fill="url(#glyph-brass)" />
+      <path d="M12 52 Q14 64 40 64 Q60 64 66 50 L74 44 Q62 46 58 48 Q40 46 12 52 Z" fill="url(#glyph-brass)" />
+      <path d="M64 46 L70 38" stroke="#2a1c12" strokeWidth="2.4" strokeLinecap="round" />
+      {lit && (
+        <path
+          d="M70 38 C 64 32 66 24 70 12 C 74 24 76 32 70 38 Z"
+          fill="url(#glyph-flame)"
+          style={still ? undefined : { transformOrigin: '70px 38px', animation: 'flicker 2.2s ease-in-out infinite' }}
+        />
+      )}
+    </svg>
+  )
+}
+
+function StillCorridor({ next, webgl, reduce }) {
+  return (
+    <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+      {webgl && (
+        <div className="relative mb-12 h-[clamp(280px,52vh,560px)] overflow-hidden">
+          <Suspense fallback={<div className="h-full w-full bg-[#140d0b]" />}>
+            <DiyaPathway still quality="low" className="h-full w-full" />
+          </Suspense>
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-linear-to-b from-charcoal to-transparent" aria-hidden />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-charcoal to-transparent" aria-hidden />
+        </div>
+      )}
+      <ol className="grid gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
+        {STAGES.map((s, i) => (
+          <li key={s.key} className="flex gap-5" aria-current={next?.key === s.key ? 'step' : undefined}>
+            {!webgl && <DiyaGlyph still={reduce} />}
+            <StageText s={s} i={i} next={next} />
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+/* ───────────── the section ───────────── */
 
 export default function Trials() {
-  const corridor = useRef(null)
-  const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: corridor, offset: ['start 80%', 'end 60%'] })
-  const fill = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
-  const n = MILESTONES.length
-  const [reached, setReached] = useState(reduce ? n : -1)
-  useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    if (reduce) return
-    const r = Math.floor(v * (n - 1) + 0.02)
-    if (r !== reached) setReached(r)
-  })
-
-  const next = useNextMilestone(MILESTONES)?.milestone
-  const [round, setRound] = useState(competitionConfig.rounds[0].id)
-  const r = competitionConfig.rounds.find((x) => x.id === round)
+  const reduceFm = useReducedMotion()
+  const profile = useMemo(getDeviceProfile, [])
+  const reduce = reduceFm || profile.reducedMotion
+  const webgl = profile.webgl !== false && profile.tier !== 'lite'
+  const pinned = webgl && !reduce
+  const next = useNextMilestone(STAGES)?.milestone
 
   return (
-    <section id="trials" aria-labelledby="trials-title" className="relative overflow-hidden py-24 sm:py-32">
-      {/* the corridor receding behind the markers */}
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 hidden h-[880px] opacity-80 md:block"
-        style={{
-          maskImage: 'linear-gradient(180deg, transparent, black 30%, black 62%, transparent)',
-          WebkitMaskImage: 'linear-gradient(180deg, transparent, black 30%, black 62%, transparent)',
-        }}
-        aria-hidden
-      >
-        <CorridorDepth />
-      </div>
-
+    <section id="trials" aria-labelledby="trials-title" className="relative pt-24 pb-16 sm:pt-32 sm:pb-24">
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
           id="trials-title"
           compact
           kicker="Competition format"
-          title="The Trials of the Realm"
+          title="The Five Sacred Diyas"
           intro={`Two trials stand between you and the crown. Only the top ${eventConfig.finalists} teams pass from the first to the second.`}
         />
-
-        {/* processional of markers */}
-        <div ref={corridor} className="@container relative mx-auto max-w-6xl">
-          {/* brass inlay: horizontal on desktop, vertical on mobile */}
-          <div
-            className="absolute right-[10%] left-[10%] hidden h-[3px] md:block"
-            style={{ top: 'calc(min(150px, (100cqw - 4rem) / 5) * 1.967 * 0.62)' }}
-            aria-hidden
-          >
-            <div className="h-full bg-black/60 shadow-[0_1px_0_rgba(255,228,186,.08)]" />
-            <motion.div
-              style={{ width: reduce ? '100%' : fill }}
-              className="absolute inset-y-0 left-0 bg-linear-to-r from-[#7c5c2c] via-brass-light to-[#e8cf94] shadow-[0_0_10px_rgba(226,190,120,.45)]"
-            />
-          </div>
-          <div className="absolute top-4 bottom-4 left-[38px] w-[3px] md:hidden" aria-hidden>
-            <div className="h-full bg-black/60" />
-            <motion.div
-              style={{ height: reduce ? '100%' : fill }}
-              className="absolute inset-x-0 top-0 bg-linear-to-b from-[#7c5c2c] via-brass-light to-[#e8cf94]"
-            />
-          </div>
-
-          <ol className="relative grid gap-6 md:grid-cols-5 md:gap-4">
-            {MILESTONES.map((m, i) => {
-              const lit = i <= reached
-              const active = next?.key === m.key
-              return (
-                <motion.li
-                  key={m.key}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-60px' }}
-                  transition={{ duration: 0.9, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
-                  className="grid grid-cols-[78px_1fr] items-center gap-5 md:block md:text-center"
-                  aria-current={active ? 'step' : undefined}
-                >
-                  <div className={`${m.major ? '' : 'md:scale-[0.86]'} origin-bottom`}>
-                    <Stele m={m} index={i} lit={lit} active={active} />
-                  </div>
-                  <div className="md:mt-5">
-                    <p className={`type-label transition-colors duration-700 ${lit ? 'text-gold-warm' : 'text-gold/70'}`}>{m.label}</p>
-                    <p className={`mt-1.5 font-serif text-lg transition-colors duration-700 ${lit ? 'text-ivory' : 'text-ivory/70'}`}>
-                      <Pending value={formatShortDate(m.iso)} />
-                    </p>
-                    {m.place && <p className="type-note mt-0.5 text-sand/80">{m.place}</p>}
-                    {active && <p className="type-label mt-2 tracking-[0.3em] text-brass-light">Next on the path</p>}
-                  </div>
-                </motion.li>
-              )
-            })}
-          </ol>
-        </div>
-
-        {/* the two stages in detail */}
-        <div className="mt-20 sm:mt-24">
-          <div role="tablist" aria-label="Competition rounds" className="mx-auto grid max-w-2xl grid-cols-2 gap-3">
-            {competitionConfig.rounds.map((x) => {
-              const on = round === x.id
-              return (
-                <button
-                  key={x.id}
-                  role="tab"
-                  id={`tab-${x.id}`}
-                  aria-selected={on}
-                  aria-controls={`panel-${x.id}`}
-                  onClick={() => setRound(x.id)}
-                  className={`relative overflow-hidden px-3 pt-5 pb-4 text-center transition-colors duration-500 ${
-                    on ? 'text-ivory' : 'text-sand hover:text-ivory'
-                  }`}
-                  style={{ clipPath: 'polygon(0 22%, 18% 6%, 50% 0, 82% 6%, 100% 22%, 100% 100%, 0 100%)' }}
-                >
-                  <span className={`absolute inset-0 ${on ? 'bg-linear-to-b from-[#6e1d2b] to-maroon' : 'stone-tile'}`} aria-hidden />
-                  {on && (
-                    <motion.span
-                      layoutId="round-inlay"
-                      className="absolute inset-x-6 bottom-2 h-px bg-brass-light"
-                      transition={{ type: 'spring', stiffness: 400, damping: 36 }}
-                      aria-hidden
-                    />
-                  )}
-                  <span className="relative block type-label text-gold/80">{x.stage}</span>
-                  <span className="relative mt-1 block font-display text-[13px] tracking-[0.16em] uppercase sm:text-[15px]">{x.name}</span>
-                </button>
-              )
-            })}
-          </div>
-
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={r.id}
-              id={`panel-${r.id}`}
-              role="tabpanel"
-              aria-labelledby={`tab-${r.id}`}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.45 }}
-              className="mt-8"
-            >
-              <FramedPanel outer="mx-auto max-w-4xl" className="px-6 py-10 sm:px-12">
-                <p className="text-center font-serif text-2xl text-gold-warm italic">{r.title}</p>
-                <p className="type-note mx-auto mt-2 max-w-xl text-center text-sand/85">{r.summary}</p>
-                <dl className="mt-8 grid gap-x-10 sm:grid-cols-2">
-                  {r.details.map((d) => (
-                    <div key={d.label} className="groove-b flex items-baseline justify-between gap-6 py-4">
-                      <dt className="type-label text-sand">{d.label}</dt>
-                      <dd className="text-right font-serif text-lg text-ivory">
-                        <Pending value={d.dateKey ? dateOf(d.dateKey) : d.value} />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </FramedPanel>
-            </motion.div>
-          </AnimatePresence>
-        </div>
       </div>
+
+      {pinned ? (
+        <>
+          <PinnedCorridor next={next} quality={profile.tier === 'high' ? 'high' : 'low'} />
+          {/* the walk shows one stage at a time; assistive tech gets all five at once */}
+          <ol className="sr-only">
+            {STAGES.map((s, i) => (
+              <li key={s.key} aria-current={next?.key === s.key ? 'step' : undefined}>
+                <StageText s={s} i={i} next={next} />
+              </li>
+            ))}
+          </ol>
+        </>
+      ) : (
+        <StillCorridor next={next} webgl={webgl} reduce={reduce} />
+      )}
     </section>
   )
 }
