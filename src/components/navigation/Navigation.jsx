@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useScroll, useMotionValueEvent } from 'framer-motion'
-import { Map as MapIcon, Volume2, VolumeX, X } from 'lucide-react'
+import { Map as MapIcon, Volume2, VolumeX, X } from '../shared/CraftIcons'
 import { NAV } from '../../config/navigation'
 import { useActiveSection } from '../../hooks/useActiveSection'
 import { useSound } from '../../audio/SoundContext'

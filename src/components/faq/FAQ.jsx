@@ -7,10 +7,9 @@ export default function FAQ() {
   const half = Math.ceil(faqConfig.length / 2)
   const cols = [faqConfig.slice(0, half), faqConfig.slice(half)]
   return (
-    <section id="faq" aria-labelledby="faq-title" className="sandstone relative py-28 sm:py-36">
-      <div className="absolute inset-0 jali-bg opacity-[0.035]" aria-hidden />
-      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
-        <SectionHeading id="faq-title" kicker="Frequently asked questions" title="Seekers of Knowledge" />
+    <section id="faq" aria-labelledby="faq-title" className="env-sandstone relative py-20 sm:py-24">
+            <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
+        <SectionHeading id="faq-title" compact kicker="Frequently asked questions" title="Seekers of Knowledge" />
         <div className="grid gap-x-12 lg:grid-cols-2">
           {cols.map((col, c) => (
             <Reveal key={c} delay={c * 0.1}>

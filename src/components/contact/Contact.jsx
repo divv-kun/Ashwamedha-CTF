@@ -2,7 +2,7 @@
  * THE ROYAL COURT: organizers, coordinators, official contact,
  * address and map. Every detail comes from config; nothing is invented.
  */
-import { Mail, MapPin, Phone } from 'lucide-react'
+import { Mail, MapPin, Phone } from '../shared/CraftIcons'
 import SectionHeading from '../shared/SectionHeading'
 import Reveal from '../shared/Reveal'
 import RoyalButton from '../shared/RoyalButton'
@@ -19,7 +19,7 @@ function People({ title, people }) {
       {people.length ? (
         <ul className="mt-4 space-y-4">
           {people.map((p) => (
-            <li key={p.name} className="border-l border-gold/30 pl-4">
+            <li key={p.name} className="border-l-2 border-brass/60 pl-4">
               <p className="font-serif text-xl text-ivory">{p.name}</p>
               {p.role && <p className="font-sans text-sm text-sand">{p.role}</p>}
               <div className="mt-1 flex flex-wrap gap-x-4 font-sans text-sm">
@@ -51,7 +51,7 @@ export default function Contact() {
   const href = mailto(email, contactConfig.contactSubject)
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="relative py-28 sm:py-36">
+    <section id="contact" aria-labelledby="contact-title" className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
           id="contact-title"
@@ -62,7 +62,7 @@ export default function Contact() {
 
         <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
           <Reveal>
-            <FramedPanel className="manuscript grid gap-10 border border-gold/25 px-7 py-10 sm:grid-cols-2 sm:px-10">
+            <FramedPanel className="grid gap-10 px-7 py-10 sm:grid-cols-2 sm:px-10">
               <People title="Organizing committee" people={contactConfig.organizingCommittee} />
               <People title="Faculty coordinators" people={contactConfig.facultyCoordinators} />
               <div className="sm:col-span-2">
@@ -120,7 +120,7 @@ export default function Contact() {
                       href={s.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-block border border-gold/30 px-4 py-2 font-sans text-xs tracking-[0.2em] text-sand uppercase hover:border-gold hover:text-ivory"
+                      className="stone-tile inline-block px-4 py-2 font-sans text-xs tracking-[0.2em] text-sand uppercase hover:text-ivory"
                     >
                       {s.label}
                     </a>
@@ -145,7 +145,7 @@ export default function Contact() {
                 src={eventConfig.mapEmbedUrl}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="h-64 w-full border border-gold/25 grayscale-[.4] sepia-[.3]"
+                className="h-64 w-full border-[8px] border-stone-light grayscale-[.4] sepia-[.3]"
               />
             )}
           </Reveal>

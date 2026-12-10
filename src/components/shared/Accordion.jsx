@@ -6,7 +6,7 @@ export function AccordionItem({ title, children, index, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen)
   const id = useId()
   return (
-    <div className="border-b border-gold/15">
+    <div className="groove-b">
       <h3>
         <button
           id={`${id}-btn`}
@@ -22,7 +22,7 @@ export function AccordionItem({ title, children, index, defaultOpen = false }) {
             {title}
           </span>
           <span className="relative grid h-7 w-7 shrink-0 place-items-center" aria-hidden>
-            <span className={`absolute h-3.5 w-3.5 rotate-45 border transition-colors ${open ? 'border-gold bg-gold' : 'border-gold/60'}`} />
+            <span className={`absolute h-3.5 w-3.5 rotate-45 border transition-colors ${open ? 'border-brass-light bg-brass-light' : 'border-brass/80'}`} />
             <motion.span
               animate={{ rotate: open ? 45 : 0 }}
               className={`relative text-sm leading-none ${open ? 'text-charcoal' : 'text-gold'}`}

@@ -41,7 +41,7 @@ export function OrnamentDivider({ className = '', width = 320 }) {
       ref={ref}
       viewBox="0 0 320 28"
       width={width}
-      className={`mx-auto block max-w-full text-gold ${className}`}
+      className={`mx-auto block max-w-full text-brass-light ${className}`}
       aria-hidden="true"
       fill="none"
       stroke="currentColor"
@@ -58,25 +58,36 @@ export function OrnamentDivider({ className = '', width = 320 }) {
   )
 }
 
-/** Corner flourishes for manuscript panels. */
-export function CornerFlourish({ className = '' }) {
+/** Brass corner inlay: two set-in lines meeting at a small four-petal rosette. */
+export function BrassCorner({ className = '' }) {
   return (
-    <svg viewBox="0 0 40 40" className={className} aria-hidden="true" fill="none" stroke="currentColor">
-      <path d="M2 38 V12 Q2 2 12 2 H38" strokeWidth="1" />
-      <path d="M8 38 V16 Q8 8 16 8 H38" strokeWidth="0.6" opacity="0.6" />
-      <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+    <svg viewBox="0 0 36 36" className={className} aria-hidden="true" fill="none">
+      <path d="M1 35 V9 M9 1 H35" stroke="#8f6f3a" strokeWidth="1" />
+      <path d="M5 35 V12 Q5 5 12 5 H35" stroke="#b08d4f" strokeWidth="0.6" opacity="0.7" />
+      <g transform="translate(5 5)" fill="#a8864a">
+        <path d="M0 -3.6 Q1.4 0 0 3.6 Q-1.4 0 0 -3.6Z" />
+        <path d="M-3.6 0 Q0 1.4 3.6 0 Q0 -1.4 -3.6 0Z" />
+      </g>
+      <circle cx="5" cy="5" r="1" fill="#d6be8a" />
     </svg>
   )
 }
 
-export function FramedPanel({ children, className = '' }) {
+/**
+ * Recessed carved panel set in a bevelled stone frame, with brass corner
+ * inlays. `className` styles the inner panel (padding, grid); `outer`
+ * styles the frame (width, margins).
+ */
+export function FramedPanel({ children, className = '', outer = '' }) {
   return (
-    <div className={`relative ${className}`}>
-      <CornerFlourish className="pointer-events-none absolute top-2 left-2 h-8 w-8 text-gold/60" />
-      <CornerFlourish className="pointer-events-none absolute top-2 right-2 h-8 w-8 rotate-90 text-gold/60" />
-      <CornerFlourish className="pointer-events-none absolute bottom-2 left-2 h-8 w-8 -rotate-90 text-gold/60" />
-      <CornerFlourish className="pointer-events-none absolute right-2 bottom-2 h-8 w-8 rotate-180 text-gold/60" />
-      {children}
+    <div className={`stone-frame ${outer}`}>
+      <div className={`carved-panel ${className}`}>
+        <BrassCorner className="pointer-events-none absolute top-1 left-1 h-7 w-7" />
+        <BrassCorner className="pointer-events-none absolute top-1 right-1 h-7 w-7 rotate-90" />
+        <BrassCorner className="pointer-events-none absolute bottom-1 left-1 h-7 w-7 -rotate-90" />
+        <BrassCorner className="pointer-events-none absolute right-1 bottom-1 h-7 w-7 rotate-180" />
+        {children}
+      </div>
     </div>
   )
 }

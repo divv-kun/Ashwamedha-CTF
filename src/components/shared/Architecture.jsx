@@ -26,9 +26,9 @@ export function cuspedArchPath(w, h, cusps = 7) {
 }
 
 /** A row of arches as a silhouette band, e.g. a distant colonnade. */
-export function Colonnade({ count = 7, className = '', fill = '#1d140e', stroke = 'rgba(201,164,92,.25)' }) {
+export function Colonnade({ count = 7, className = '', fill = '#1d140e', stroke = 'rgba(201,164,92,.25)', height = 360 }) {
   const W = 1200
-  const H = 360
+  const H = height
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const bay = W / count
   const pier = bay * 0.18

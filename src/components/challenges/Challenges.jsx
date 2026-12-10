@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { animate, stagger, svg } from 'animejs'
-import { X } from 'lucide-react'
+import { X } from '../shared/CraftIcons'
 import SectionHeading from '../shared/SectionHeading'
 import ChamberEmblem from './ChamberEmblems'
 import { challengeConfig } from '../../config/challengeConfig'
@@ -75,27 +75,33 @@ function Chamber({ c, index, selected, onSelect }) {
         onFocus={inscribe}
         aria-expanded={selected}
         aria-controls="chamber-detail"
-        className={`group relative flex h-full w-full flex-col items-center overflow-hidden border px-4 pt-10 pb-7 text-center transition-[border-color,background-color] duration-500 ${
-          selected ? 'border-gold bg-maroon/40' : 'border-gold/15 bg-[#1b130e] hover:border-gold/60 hover:bg-[#22170f]'
-        }`}
+        className="stone-tile group relative flex h-full w-full flex-col items-center overflow-hidden px-4 pt-10 pb-7 text-center"
         style={{ clipPath: 'polygon(0 10%, 20% 3%, 50% 0, 80% 3%, 100% 10%, 100% 100%, 0 100%)' }}
       >
         <span
           className="pointer-events-none absolute inset-x-0 top-0 h-32 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-          style={{ background: 'radial-gradient(60% 100% at 50% 0%, rgba(228,199,131,.18), transparent)' }}
+          style={{ background: 'radial-gradient(60% 100% at 50% 0%, rgba(214,180,120,.12), transparent)' }}
           aria-hidden
         />
-        <span className="absolute top-4 right-4 font-display text-[10px] tracking-[0.2em] text-gold/50">
+        {/* selected: a maroon recess with a brass inlay line */}
+        <span
+          className={`pointer-events-none absolute inset-[7px] border border-brass-light/70 bg-maroon/35 transition-opacity duration-500 ${
+            selected ? 'opacity-100' : 'opacity-0'
+          }`}
+          style={{ clipPath: 'polygon(0 9%, 20% 2.5%, 50% 0, 80% 2.5%, 100% 9%, 100% 100%, 0 100%)' }}
+          aria-hidden
+        />
+        <span className="absolute top-4 right-4 font-display text-[10px] tracking-[0.2em] text-brass-light/60">
           {String(index + 1).padStart(2, '0')}
         </span>
-        <span ref={svgRef} className="block">
-          <ChamberEmblem kind={c.emblem} className="h-14 w-14 text-gold-warm transition-transform duration-500 group-hover:scale-110 sm:h-16 sm:w-16" />
+        <span ref={svgRef} className="relative block">
+          <ChamberEmblem kind={c.emblem} className="h-14 w-14 text-gold-warm sm:h-16 sm:w-16" />
         </span>
-        <span className="mt-5 block font-serif text-[15px] text-sand/80 italic">{c.chamber}</span>
-        <span className="mt-1 block min-h-[2.6em] font-display text-[15px] leading-tight font-semibold tracking-[0.08em] text-ivory uppercase sm:text-base" aria-label={c.title}>
+        <span className="relative mt-5 block font-serif text-[15px] text-sand/80 italic">{c.chamber}</span>
+        <span className="relative mt-1 block min-h-[2.6em] font-display text-[15px] leading-tight font-semibold tracking-[0.08em] text-ivory uppercase sm:text-base" aria-label={c.title}>
           <span aria-hidden>{title}</span>
         </span>
-        <span className="mt-3 hidden font-sans text-[13px] leading-relaxed text-ivory/60 sm:block">{c.summary}</span>
+        <span className="relative mt-3 hidden font-sans text-[13px] leading-relaxed text-ivory/60 sm:block">{c.summary}</span>
       </button>
     </motion.li>
   )
@@ -106,13 +112,8 @@ export default function Challenges() {
   const c = challengeConfig.find((x) => x.id === sel)
 
   return (
-    <section id="challenges" aria-labelledby="challenges-title" className="relative overflow-hidden py-28 sm:py-36">
-      <div className="absolute inset-0 circuit-bg opacity-[0.05]" aria-hidden />
-      <div
-        className="absolute inset-0"
-        style={{ background: 'radial-gradient(70% 50% at 50% 0%, rgba(101,29,43,.35), transparent 70%)' }}
-        aria-hidden
-      />
+    <section id="challenges" aria-labelledby="challenges-title" className="env-hall relative overflow-hidden py-24 sm:py-32">
+      <div className="absolute inset-0 circuit-bg opacity-[0.035]" aria-hidden />
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
           id="challenges-title"
@@ -138,7 +139,8 @@ export default function Challenges() {
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                 className="overflow-hidden"
               >
-                <div className="manuscript relative mt-6 grid gap-6 border border-gold/30 p-7 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-10 sm:p-10">
+                <div className="stone-frame mt-6">
+                <div className="manuscript relative grid gap-6 p-7 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-10 sm:p-10">
                   <ChamberEmblem kind={c.emblem} className="h-20 w-20 text-gold-warm sm:h-28 sm:w-28" />
                   <div>
                     <p className="font-serif text-xl text-gold-warm italic">{c.chamber}</p>
@@ -148,10 +150,11 @@ export default function Challenges() {
                   <button
                     onClick={() => setSel(null)}
                     aria-label="Close chamber"
-                    className="absolute top-4 right-4 grid h-9 w-9 place-items-center rounded-full border border-gold/30 text-sand hover:border-gold hover:text-ivory"
+                    className="stone-tile absolute top-4 right-4 grid h-9 w-9 place-items-center rounded-full text-sand hover:text-ivory"
                   >
                     <X size={16} />
                   </button>
+                </div>
                 </div>
               </motion.div>
             )}

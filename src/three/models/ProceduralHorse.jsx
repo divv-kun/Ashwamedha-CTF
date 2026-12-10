@@ -85,7 +85,7 @@ export default function ProceduralHorse({ getRate, phaseOffset = 0, ...props }) 
     if (neck.current) neck.current.rotation.x = -0.62 + 0.11 * Math.sin(p + 1.2)
     if (head.current) head.current.rotation.x = -1.75 - 0.08 * Math.sin(p + 1.8)
     if (tail.current) {
-      tail.current.rotation.x = -0.95 + 0.18 * Math.sin(p * 1.0 + 2)
+      tail.current.rotation.x = 0.9 + 0.18 * Math.sin(p * 1.0 + 2)
       tail.current.rotation.z = 0.12 * Math.sin(p * 0.5)
     }
     if (mane.current) mane.current.rotation.z = 0.08 * Math.sin(p * 2 + 0.5)
@@ -168,8 +168,8 @@ export default function ProceduralHorse({ getRate, phaseOffset = 0, ...props }) 
         </group>
 
         {/* tail */}
-        <group ref={tail} position={[0, 1.66, 1.0]} rotation={[-0.95, 0, 0]}>
-          <mesh position={[0, -0.0, 0.42]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+        <group ref={tail} position={[0, 1.66, 1.0]} rotation={[0.9, 0, 0]}>
+          <mesh position={[0, 0, 0.42]} rotation={[-Math.PI / 2, 0, 0]} castShadow>
             <coneGeometry args={[0.1, 0.9, 8]} />
             <meshStandardMaterial color={MANE} roughness={0.9} />
           </mesh>

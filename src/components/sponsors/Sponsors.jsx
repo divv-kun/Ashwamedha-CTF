@@ -22,7 +22,7 @@ function Logo({ s, size }) {
   ) : (
     <span className="font-display text-lg tracking-wider text-ivory">{s.name}</span>
   )
-  const cls = `flex items-center justify-center border border-gold/15 bg-[#1b130e] p-4 transition-colors hover:border-gold/50 ${SIZE[size]}`
+  const cls = `stone-tile flex items-center justify-center p-4 transition-[filter] hover:brightness-125 ${SIZE[size]}`
   return s.url ? (
     <a href={s.url} target="_blank" rel="noopener noreferrer" className={cls} aria-label={s.name}>
       {inner}
@@ -37,10 +37,11 @@ export default function Sponsors() {
   const href = mailto(sponsorsConfig.sponsorInquiryEmail, sponsorsConfig.sponsorInquirySubject)
 
   return (
-    <section id="sponsors" aria-labelledby="sponsors-title" className="relative py-28 sm:py-36">
+    <section id="sponsors" aria-labelledby="sponsors-title" className="relative py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
           id="sponsors-title"
+          compact
           kicker="Sponsors & partners"
           title="Allies of the Kingdom"
           intro="The kingdom stands strong through its alliances."
@@ -65,7 +66,7 @@ export default function Sponsors() {
               {sponsorsConfig.tiers.slice(0, 4).map((t) => (
                 <li
                   key={t.id}
-                  className="grid h-32 place-items-center border border-dashed border-gold/25 bg-[#1b130e]/60 p-4 text-center"
+                  className="recess grid h-32 place-items-center p-4 text-center"
                 >
                   <span>
                     <span className="block font-display text-sm tracking-[0.2em] text-gold-warm uppercase">{t.label}</span>
@@ -78,7 +79,7 @@ export default function Sponsors() {
           </Reveal>
         )}
 
-        <Reveal className="mt-16 text-center">
+        <Reveal className="mt-12 text-center">
           {href ? (
             <RoyalButton href={href} size="lg" magnetic>
               Become a partner

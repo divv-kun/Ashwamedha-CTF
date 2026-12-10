@@ -29,7 +29,7 @@ function nextMilestone() {
 function Unit({ v, label }) {
   return (
     <div className="flex flex-col items-center">
-      <span className="relative grid h-20 w-16 place-items-center border border-gold/30 bg-[#140d09] font-display text-4xl font-semibold text-gold-warm tabular-nums sm:h-28 sm:w-24 sm:text-6xl">
+      <span className="recess relative grid h-20 w-16 place-items-center font-display text-4xl font-semibold text-gold-warm tabular-nums sm:h-28 sm:w-24 sm:text-6xl">
         {String(v).padStart(2, '0')}
         <span className="absolute inset-x-0 top-1/2 h-px bg-black/50" aria-hidden />
       </span>
@@ -43,12 +43,12 @@ export default function ImportantDates() {
   const cd = useCountdown(next?.iso)
 
   return (
-    <section id="dates" aria-labelledby="dates-title" className="sandstone relative overflow-hidden py-28 sm:py-36">
+    <section id="dates" aria-labelledby="dates-title" className="env-sandstone relative overflow-hidden py-20 sm:py-24">
       <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
-        <SectionHeading id="dates-title" kicker="Important dates" title="The Royal Proclamation" deva="घोषणा" />
+        <SectionHeading id="dates-title" compact kicker="Important dates" title="The Royal Proclamation" deva="घोषणा" />
 
         <Reveal>
-          <FramedPanel className="mx-auto max-w-4xl border border-gold/30 bg-[#1a120c]/80 px-6 py-12 text-center sm:px-12">
+          <FramedPanel outer="mx-auto max-w-4xl" className="px-6 py-12 text-center sm:px-12">
             {cd && next ? (
               <>
                 <p className="font-serif text-xl text-sand italic sm:text-2xl">
@@ -73,9 +73,9 @@ export default function ImportantDates() {
           </FramedPanel>
         </Reveal>
 
-        <ol className="mx-auto mt-14 grid max-w-5xl gap-px bg-gold/15 sm:grid-cols-5">
+        <ol className="mx-auto mt-10 grid max-w-5xl gap-2 sm:grid-cols-5">
           {MILESTONES.map((m, i) => (
-            <Reveal as="li" key={m.key} delay={i * 0.06} className="bg-charcoal px-5 py-6 text-center">
+            <Reveal as="li" key={m.key} delay={i * 0.06} className="stone-tile px-5 py-6 text-center">
               <p className="font-sans text-[10px] tracking-[0.25em] text-gold uppercase">{m.label}</p>
               <p className="mt-2 font-serif text-lg text-ivory">
                 <Pending value={formatDate(eventConfig.dates[m.key])} />

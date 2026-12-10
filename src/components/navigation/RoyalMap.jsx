@@ -57,7 +57,7 @@ export default function RoyalMap({ active, onGo, onRegister }) {
           >
             <span
               className={`mx-auto mb-2 block h-4 w-4 rotate-45 border transition-all group-hover:scale-125 ${
-                active === n.id ? 'border-gold-warm bg-gold shadow-[0_0_18px_rgba(228,199,131,.8)]' : 'border-gold bg-maroon'
+                active === n.id ? 'border-gold-warm bg-brass-light' : 'border-gold bg-maroon'
               }`}
             />
             <span className="block font-display text-sm tracking-wider whitespace-nowrap text-ivory group-hover:text-gold-warm">

@@ -10,9 +10,9 @@ import {
   CanvasTexture,
   Color,
   DoubleSide,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   Object3D,
-  SRGBColorSpace,
 } from 'three'
 import { carvedWall, royalBanner, sandstoneFloor } from './proceduralTextures'
 import { LampGlows } from './Particles'
@@ -55,28 +55,28 @@ function Instanced({ transforms, children, castShadow, receiveShadow }) {
   )
 }
 
-/** Gradient alpha texture for light shafts. */
+/** Soft white alpha texture for light shafts: fades down the beam and toward both edges. */
 function shaftTexture() {
+  const W = 64
+  const H = 256
   const c = document.createElement('canvas')
-  c.width = 64
-  c.height = 256
+  c.width = W
+  c.height = H
   const x = c.getContext('2d')
-  const g = x.createLinearGradient(0, 0, 0, 256)
-  g.addColorStop(0, 'rgba(255,220,160,0.9)')
-  g.addColorStop(1, 'rgba(255,200,120,0)')
-  x.fillStyle = g
-  x.fillRect(0, 0, 64, 256)
-  const h = x.createLinearGradient(0, 0, 64, 0)
-  h.addColorStop(0, 'rgba(0,0,0,1)')
-  h.addColorStop(0.3, 'rgba(0,0,0,0)')
-  h.addColorStop(0.7, 'rgba(0,0,0,0)')
-  h.addColorStop(1, 'rgba(0,0,0,1)')
-  x.globalCompositeOperation = 'destination-out'
-  x.fillStyle = h
-  x.fillRect(0, 0, 64, 256)
-  const t = new CanvasTexture(c)
-  t.colorSpace = SRGBColorSpace
-  return t
+  const img = x.createImageData(W, H)
+  for (let j = 0; j < H; j++) {
+    const v = 1 - j / (H - 1)
+    const fadeV = Math.pow(v, 1.6) * Math.min(1, (1 - v) * 8 + 0.2)
+    for (let i = 0; i < W; i++) {
+      const u = Math.abs(i / (W - 1) - 0.5) * 2
+      const fadeH = Math.pow(Math.cos((u * Math.PI) / 2), 2)
+      const k = (j * W + i) * 4
+      img.data[k] = img.data[k + 1] = img.data[k + 2] = 255
+      img.data[k + 3] = Math.round(255 * fadeV * fadeH)
+    }
+  }
+  x.putImageData(img, 0, 0)
+  return new CanvasTexture(c)
 }
 
 export default function Corridor({ zStart, zEnd, quality, getLampLevel, getSunLevel }) {
@@ -165,17 +165,16 @@ export default function Corridor({ zStart, zEnd, quality, getLampLevel, getSunLe
            transformed.x += sin(position.y * 2.4 + uTime * 1.9 + ph) * 0.06 * hang;`,
         )
     }
-    const shaft = new MeshStandardMaterial({
+    const shaft = new MeshBasicMaterial({
       map: tex.shaft,
+      color: new Color('#ffd9a0'),
       transparent: true,
       opacity: 0,
       blending: AdditiveBlending,
       depthWrite: false,
       side: DoubleSide,
-      emissive: new Color('#ffcf8a'),
-      emissiveMap: tex.shaft,
-      emissiveIntensity: 0.6,
-      color: '#000',
+      fog: false,
+      toneMapped: false,
     })
     return { stone, stoneDark, gold, flame, banner, bannerUniforms, shaft }
   }, [tex])
@@ -191,7 +190,7 @@ export default function Corridor({ zStart, zEnd, quality, getLampLevel, getSunLe
     const lamp = getLampLevel()
     mats.flame.emissiveIntensity = 3.5 * lamp
     mats.bannerUniforms.uTime.value = state.clock.elapsedTime
-    mats.shaft.opacity = 0.32 * getSunLevel()
+    mats.shaft.opacity = 0.22 * getSunLevel()
   })
 
   const shadows = quality === 'high'

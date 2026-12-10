@@ -7,9 +7,9 @@ const base =
 
 const variants = {
   primary:
-    'border border-gold-warm/80 bg-linear-to-b from-[#7a1f30] to-maroon text-gold-warm shadow-[0_0_0_1px_rgba(201,164,92,.25),0_10px_40px_-10px_rgba(201,164,92,.45)] hover:text-ivory hover:shadow-[0_0_0_1px_rgba(228,199,131,.6),0_16px_60px_-12px_rgba(228,199,131,.6)]',
-  ghost: 'border border-gold/40 text-sand hover:border-gold hover:text-ivory',
-  gold: 'bg-gold text-charcoal hover:bg-gold-warm',
+    'border border-brass-light/80 bg-linear-to-b from-[#6e1d2b] to-maroon text-gold-warm shadow-[inset_0_1px_0_rgba(255,228,186,.15),0_10px_24px_-14px_rgba(0,0,0,.9)] hover:border-gold-warm hover:text-ivory',
+  ghost: 'border border-brass/70 text-sand hover:border-brass-light hover:text-ivory',
+  gold: 'bg-linear-to-b from-brass-light to-brass text-charcoal hover:from-gold-warm',
 }
 
 const sizes = {
@@ -25,7 +25,7 @@ function Inner({ children, variant }) {
       {variant !== 'gold' && (
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-gold-warm/25 to-transparent transition-transform duration-1000 group-hover:translate-x-full"
+          className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-gold-warm/15 to-transparent transition-transform duration-1000 group-hover:translate-x-full"
         />
       )}
       <span className="relative z-10 flex items-center gap-3">{children}</span>

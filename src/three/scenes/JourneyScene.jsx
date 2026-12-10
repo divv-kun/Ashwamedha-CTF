@@ -145,7 +145,7 @@ function Director({ clock, onStart, portrait, quality }) {
 export default function JourneyScene({ clock, onStart, quality = 'high', portrait = false, onError }) {
   return (
     <Canvas
-      shadows={quality === 'high'}
+      shadows={quality === 'high' ? 'percentage' : false}
       dpr={quality === 'high' ? [1, 1.75] : [1, 1.25]}
       gl={{ antialias: quality === 'high', powerPreference: 'high-performance', alpha: false }}
       camera={{ fov: 50, near: 0.1, far: 220, position: [0, 2.4, -15] }}

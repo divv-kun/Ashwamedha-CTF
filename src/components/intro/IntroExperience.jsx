@@ -12,7 +12,7 @@
  */
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Volume2, VolumeX, SkipForward } from 'lucide-react'
+import { Volume2, VolumeX, SkipForward } from '../shared/CraftIcons'
 import { useSound } from '../../audio/SoundContext'
 import { sound } from '../../audio/soundEngine'
 import { getDeviceProfile } from '../../hooks/useDeviceTier'

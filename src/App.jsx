@@ -21,6 +21,8 @@ import FinalCall from './components/cta/FinalCall'
 import Footer from './components/footer/Footer'
 import CustomCursor from './components/shared/CustomCursor'
 import DustField from './components/shared/DustField'
+import PalaceEnvironment from './components/shared/PalaceEnvironment'
+import Threshold from './components/shared/Threshold'
 
 const SEEN_KEY = 'ashwamedha:intro-seen'
 
@@ -64,18 +66,30 @@ export default function App() {
         <RegisterProvider>
           <div inert={intro || undefined} aria-hidden={intro || undefined}>
             <Navigation />
+            <PalaceEnvironment />
             <DustField />
+            {/* Each section is entered through the architecture that suits it (see Threshold). */}
             <main id="main" className="relative z-2">
               <Hero ready={!intro} />
+              <Threshold kind="cornice" />
               <About />
+              <Threshold kind="lintel" />
               <Trials />
+              <Threshold kind="arcade" />
               <Tracks />
+              <Threshold kind="jali" />
               <Challenges />
+              <Threshold kind="dais" />
               <Prizes />
+              <Threshold kind="lintel" />
               <ImportantDates />
+              <Threshold kind="cornice" />
               <Sponsors />
+              <Threshold kind="jali" />
               <Rules />
+              <Threshold kind="lintel" />
               <FAQ />
+              <Threshold kind="arcade" />
               <Contact />
               <FinalCall />
             </main>

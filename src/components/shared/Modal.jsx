@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { X } from 'lucide-react'
-import { CornerFlourish } from './Ornament'
+import { X } from './CraftIcons'
+import { BrassCorner } from './Ornament'
 
 /** Accessible modal: focus trap, Escape to close, scroll lock, restores focus. */
 export default function Modal({ open, onClose, labelledBy, children, wide = false }) {
@@ -55,7 +55,7 @@ export default function Modal({ open, onClose, labelledBy, children, wide = fals
             role="dialog"
             aria-modal="true"
             aria-labelledby={labelledBy}
-            className={`manuscript relative max-h-[92vh] w-full overflow-y-auto border border-gold/40 p-7 shadow-2xl sm:p-10 ${
+            className={`manuscript relative max-h-[92vh] w-full overflow-y-auto border-[10px] border-stone-light p-7 sm:p-10 ${
               wide ? 'sm:max-w-3xl' : 'sm:max-w-xl'
             }`}
             initial={{ y: 40, opacity: 0, scale: 0.98 }}
@@ -63,8 +63,8 @@ export default function Modal({ open, onClose, labelledBy, children, wide = fals
             exit={{ y: 30, opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           >
-            <CornerFlourish className="pointer-events-none absolute top-2 left-2 h-8 w-8 text-gold/50" />
-            <CornerFlourish className="pointer-events-none absolute right-2 bottom-2 h-8 w-8 rotate-180 text-gold/50" />
+            <BrassCorner className="pointer-events-none absolute top-1 left-1 h-7 w-7" />
+            <BrassCorner className="pointer-events-none absolute right-1 bottom-1 h-7 w-7 rotate-180" />
             <button
               onClick={onClose}
               aria-label="Close"

@@ -9,9 +9,9 @@ import Reveal from '../shared/Reveal'
 import { prizeConfig } from '../../config/prizeConfig'
 
 const METALS = {
-  gold: { a: '#fff0c2', b: '#e4c783', c: '#a77f35', glow: 'rgba(228,199,131,.55)' },
-  silver: { a: '#ffffff', b: '#c9ced6', c: '#7c838e', glow: 'rgba(210,216,224,.35)' },
-  bronze: { a: '#f6cfa6', b: '#c58a55', c: '#7a4a24', glow: 'rgba(197,138,85,.4)' },
+  gold: { a: '#ecd9a6', b: '#c2a062', c: '#866530', glow: 'rgba(194,160,98,.22)' },
+  silver: { a: '#e6e8ea', b: '#adb2b8', c: '#666c74', glow: 'rgba(173,178,184,.14)' },
+  bronze: { a: '#e3bf96', b: '#a9774a', c: '#66401f', glow: 'rgba(169,119,74,.16)' },
 }
 
 function Medallion({ metal, rank, size = 150 }) {
@@ -47,17 +47,16 @@ export default function Prizes() {
   const extras = [...prizeConfig.trackAwards, ...prizeConfig.specialAwards]
 
   return (
-    <section id="prizes" aria-labelledby="prizes-title" className="relative overflow-hidden py-28 sm:py-36">
+    <section id="prizes" aria-labelledby="prizes-title" className="relative overflow-hidden py-32 sm:py-48">
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(50% 45% at 50% 60%, rgba(201,164,92,.22), transparent 70%), linear-gradient(180deg,#171411 0%, #22140d 50%, #171411 100%)',
+            'radial-gradient(50% 45% at 50% 60%, rgba(176,141,79,.12), transparent 70%), linear-gradient(180deg, rgba(20,13,9,.2), rgba(34,20,13,.35) 50%, rgba(20,13,9,.2))',
         }}
         aria-hidden
       />
-      <div className="absolute inset-0 jali-bg opacity-[0.04]" aria-hidden />
-      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
+            <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading id="prizes-title" kicker="Prize pool" title="The Treasures of Victory" />
 
         <Reveal className="text-center">
@@ -82,19 +81,15 @@ export default function Prizes() {
                 viewport={{ once: true, margin: '-60px' }}
                 transition={{ duration: 1, delay: [0.15, 0, 0.3][i], ease: [0.22, 1, 0.36, 1] }}
               >
-                <motion.div
-                  animate={{ y: [0, -8, 0] }}
-                  transition={{ duration: 5 + i, repeat: Infinity, ease: 'easeInOut' }}
-                  className="relative"
-                >
+                <div className="relative">
                   <div className="absolute inset-0 rounded-full blur-2xl" style={{ background: m.glow }} aria-hidden />
                   <div className="relative">
                     <Medallion metal={p.metal} rank={p.rank} size={isFirst ? 180 : 140} />
                   </div>
-                </motion.div>
+                </div>
                 {/* plinth */}
                 <div
-                  className={`relative mt-6 w-full max-w-[280px] border-t-2 bg-linear-to-b from-[#2b1d14] to-[#1a120d] px-6 pt-6 ${
+                  className={`stone-tile relative mt-6 w-full max-w-[280px] border-t-2 px-6 pt-6 ${
                     isFirst ? 'pb-14' : 'pb-9'
                   }`}
                   style={{ borderColor: m.b }}
@@ -117,7 +112,7 @@ export default function Prizes() {
             <h3 className="text-center font-display text-xl tracking-[0.2em] text-gold-warm uppercase">Honours of the court</h3>
             <ul className="mx-auto mt-8 grid max-w-4xl gap-3 sm:grid-cols-2">
               {extras.map((a) => (
-                <li key={a.title} className="flex items-baseline justify-between gap-6 border-b border-gold/15 py-4">
+                <li key={a.title} className="groove-b flex items-baseline justify-between gap-6 py-4">
                   <span className="font-serif text-lg text-ivory">{a.title}</span>
                   <span className="font-display text-gold-warm">
                     <Pending value={a.amount} />

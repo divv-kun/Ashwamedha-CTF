@@ -8,7 +8,7 @@
  */
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, ExternalLink, ArrowLeft } from 'lucide-react'
+import { ArrowRight, ExternalLink, ArrowLeft } from '../shared/CraftIcons'
 import Modal from '../shared/Modal'
 import RoyalButton from '../shared/RoyalButton'
 import { tracksConfig } from '../../config/tracksConfig'
@@ -65,7 +65,7 @@ export default function RegisterModal({ open, onClose, initialTrack }) {
               <li key={t.id}>
                 <button
                   onClick={() => setTrackId(t.id)}
-                  className="group flex w-full items-center gap-5 border border-gold/25 bg-black/20 p-4 text-left transition-colors hover:border-gold/70 hover:bg-maroon/30"
+                  className="stone-tile group flex w-full items-center gap-5 p-4 text-left transition-[filter] hover:brightness-125"
                 >
                   <TrackEmblem kind={t.emblem} className="h-12 w-12 shrink-0 text-gold" />
                   <span className="flex-1">
@@ -85,7 +85,7 @@ export default function RegisterModal({ open, onClose, initialTrack }) {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 10 }}
           >
-            <div className="flex items-start gap-5 border border-gold/25 bg-black/20 p-5">
+            <div className="recess flex items-start gap-5 p-5">
               <TrackEmblem kind={track.emblem} className="h-14 w-14 shrink-0 text-gold" />
               <div>
                 <p className="font-serif text-lg text-sand italic">{track.epithet}</p>

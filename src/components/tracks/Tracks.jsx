@@ -4,7 +4,7 @@
  */
 import { useState } from 'react'
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight } from '../shared/CraftIcons'
 import SectionHeading from '../shared/SectionHeading'
 import Pending from '../shared/Pending'
 import Modal from '../shared/Modal'
@@ -23,9 +23,8 @@ const TINTS = {
 function TrackDoor({ track, index, onExplore, onRegister }) {
   const mx = useMotionValue(0)
   const my = useMotionValue(0)
-  const rx = useSpring(useTransform(my, [-0.5, 0.5], [6, -6]), { stiffness: 150, damping: 18 })
-  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-8, 8]), { stiffness: 150, damping: 18 })
-  const glowX = useTransform(mx, [-0.5, 0.5], ['20%', '80%'])
+  const rx = useSpring(useTransform(my, [-0.5, 0.5], [3, -3]), { stiffness: 150, damping: 22 })
+  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-4, 4]), { stiffness: 150, damping: 22 })
 
   const move = (e) => {
     if (e.pointerType !== 'mouse') return
@@ -57,18 +56,14 @@ function TrackDoor({ track, index, onExplore, onRegister }) {
           className={`relative overflow-hidden bg-linear-to-b ${TINTS[track.id] || TINTS.student} px-7 pt-24 pb-9 sm:px-9`}
           style={{ clipPath: 'polygon(0 18%, 12% 7%, 30% 1.5%, 50% 0, 70% 1.5%, 88% 7%, 100% 18%, 100% 100%, 0 100%)' }}
         >
-          <motion.div
-            className="pointer-events-none absolute -top-10 h-72 w-72 -translate-x-1/2 rounded-full opacity-0 blur-3xl transition-opacity duration-700 group-hover:opacity-100"
-            style={{ left: glowX, background: 'radial-gradient(circle, rgba(228,199,131,.28), transparent 70%)' }}
-          />
           <div className="absolute inset-0 jali-bg opacity-[0.05]" aria-hidden />
-          <ArchFrame className="pointer-events-none absolute inset-2 h-[calc(100%-1rem)] w-[calc(100%-1rem)] opacity-60" />
+          <ArchFrame stroke="#9a7a42" className="pointer-events-none absolute inset-2 h-[calc(100%-1rem)] w-[calc(100%-1rem)] opacity-80" />
 
           <div style={{ transform: 'translateZ(40px)' }} className="relative text-center">
             <p className="font-display text-sm tracking-[0.4em] text-gold/80">TRACK {track.number}</p>
             <TrackEmblem
               kind={track.emblem}
-              className="mx-auto mt-6 h-24 w-24 text-gold-warm drop-shadow-[0_0_18px_rgba(228,199,131,.35)] transition-transform duration-700 group-hover:scale-110 group-hover:rotate-[8deg]"
+              className="mx-auto mt-6 h-24 w-24 text-gold-warm"
             />
             <h3 id={`track-${track.id}`} className="mt-7 font-display text-2xl font-semibold tracking-[0.12em] text-ivory uppercase">
               {track.name}
@@ -77,13 +72,13 @@ function TrackDoor({ track, index, onExplore, onRegister }) {
             <p className="mx-auto mt-5 max-w-xs font-sans text-[15px] leading-relaxed text-ivory/75">{track.audience}</p>
 
             <dl className="mx-auto mt-7 max-w-xs space-y-2 text-left">
-              <div className="flex justify-between gap-4 border-t border-gold/15 pt-3">
+              <div className="groove-t flex justify-between gap-4 pt-3">
                 <dt className="font-sans text-[10px] tracking-[0.25em] text-sand uppercase">Team size</dt>
                 <dd className="font-serif text-ivory">
                   <Pending value={track.teamSize} />
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 border-t border-gold/15 pt-3">
+              <div className="groove-t flex justify-between gap-4 pt-3">
                 <dt className="font-sans text-[10px] tracking-[0.25em] text-sand uppercase">Eligibility</dt>
                 <dd className="text-right font-serif text-ivory">
                   <Pending value={track.eligibility ? 'See details' : null} />
@@ -124,7 +119,7 @@ export default function Tracks() {
     : []
 
   return (
-    <section id="tracks" aria-labelledby="tracks-title" className="relative py-28 sm:py-36">
+    <section id="tracks" aria-labelledby="tracks-title" className="relative py-28 sm:py-40">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
           id="tracks-title"
@@ -154,7 +149,7 @@ export default function Tracks() {
             </div>
             <dl className="mt-8">
               {rows.map(([k, v]) => (
-                <div key={k} className="border-b border-gold/10 py-4">
+                <div key={k} className="groove-b py-4">
                   <dt className="font-sans text-[10px] tracking-[0.28em] text-sand uppercase">{k}</dt>
                   <dd className="mt-1.5 font-sans text-[15px] leading-relaxed text-ivory/90">
                     <Pending value={v} />

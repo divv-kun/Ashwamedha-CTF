@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 
 /** Scroll-triggered reveal used for section content (Framer Motion). */
-export default function Reveal({ children, delay = 0, y = 26, className = '', as = 'div' }) {
+export default function Reveal({ children, delay = 0, y = 16, className = '', as = 'div' }) {
   const M = motion[as]
   return (
     <M
@@ -9,7 +9,7 @@ export default function Reveal({ children, delay = 0, y = 26, className = '', as
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.85, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </M>

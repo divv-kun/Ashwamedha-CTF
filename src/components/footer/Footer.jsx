@@ -1,4 +1,5 @@
 import RoyalSeal from '../shared/RoyalSeal'
+import Threshold from '../shared/Threshold'
 import { NAV } from '../../config/navigation'
 import { eventConfig } from '../../config/eventConfig'
 import { officialEmail, scrollToSection } from '../../utils/links'
@@ -7,9 +8,9 @@ export default function Footer() {
   const email = officialEmail()
   const links = NAV.filter((n) => n.inNav && n.id !== 'home' && n.id !== 'sponsors')
   return (
-    <footer className="relative border-t border-gold/20 bg-ink pt-20 pb-28 sm:pb-12">
-      <div className="absolute inset-x-0 top-0 h-px gold-hairline" aria-hidden />
-      <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
+    <footer className="relative z-2 bg-ink pb-28 sm:pb-12">
+      <Threshold kind="cornice" />
+      <div className="mx-auto mt-16 grid max-w-6xl gap-12 px-5 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-4">
             <RoyalSeal size={56} />
@@ -70,7 +71,7 @@ export default function Footer() {
           )}
         </div>
       </div>
-      <div className="mx-auto mt-16 flex max-w-6xl flex-col items-center justify-between gap-3 border-t border-gold/10 px-5 pt-8 font-sans text-xs text-sand/50 sm:flex-row sm:px-8">
+      <div className="groove-t mx-auto mt-16 flex max-w-6xl flex-col items-center justify-between gap-3 px-5 pt-8 font-sans text-xs text-sand/50 sm:flex-row sm:px-8">
         <p>
           © {new Date().getFullYear()} {eventConfig.eventName} · {eventConfig.hostInstitution}
         </p>
