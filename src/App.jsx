@@ -9,10 +9,10 @@ import Navigation from './components/navigation/Navigation'
 import Hero from './components/hero/Hero'
 import About from './components/about/About'
 import Trials from './components/competition/Trials'
-import Tracks from './components/tracks/Tracks'
 import Challenges from './components/challenges/Challenges'
 import Prizes from './components/prizes/Prizes'
 import ImportantDates from './components/countdown/ImportantDates'
+import Registration from './components/register/Registration'
 import Sponsors from './components/sponsors/Sponsors'
 import Rules from './components/rules/Rules'
 import FAQ from './components/faq/FAQ'
@@ -76,13 +76,13 @@ export default function App() {
               <Threshold kind="lintel" />
               <Trials />
               <Threshold kind="arcade" />
-              <Tracks />
-              <Threshold kind="jali" />
               <Challenges />
               <Threshold kind="dais" />
               <Prizes />
               <Threshold kind="lintel" />
               <ImportantDates />
+              <Threshold kind="arcade" />
+              <Registration />
               <Threshold kind="cornice" />
               <Sponsors />
               <Threshold kind="jali" />

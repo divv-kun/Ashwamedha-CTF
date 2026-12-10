@@ -31,3 +31,27 @@ export function formatDate(iso, opts) {
     ...(opts || {}),
   })
 }
+
+/**
+ * Format an event date. Until start times are confirmed only the day is
+ * shown; afterwards the time is included.
+ */
+export function formatEventDate(iso, { withTime = false } = {}) {
+  if (!withTime || !eventConfig.timesConfirmed) return formatDate(iso)
+  return formatDate(iso, { hour: '2-digit', minute: '2-digit' })
+}
+
+/** Shorter form for tight spaces: "14 Feb 2027". */
+export const formatShortDate = (iso) => formatDate(iso, { month: 'short' })
+
+/**
+ * Registration state, derived from config. The site only offers a live
+ * registration button when the status is 'open' AND an official link is set.
+ */
+export function registrationState() {
+  const link = eventConfig.registrationLinks.general
+  const status = eventConfig.registrationStatus
+  const canRegister = status === 'open' && !!link
+  const label = canRegister ? 'Registration open' : status === 'closed' ? 'Registration closed' : 'Registration Opening Soon'
+  return { link, status, canRegister, label }
+}

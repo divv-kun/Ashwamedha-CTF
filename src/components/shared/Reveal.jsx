@@ -1,10 +1,11 @@
 import { motion } from 'framer-motion'
 
 /** Scroll-triggered reveal used for section content (Framer Motion). */
-export default function Reveal({ children, delay = 0, y = 16, className = '', as = 'div' }) {
+export default function Reveal({ children, delay = 0, y = 16, className = '', as = 'div', ...rest }) {
   const M = motion[as]
   return (
     <M
+      {...rest}
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}

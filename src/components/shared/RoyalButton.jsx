@@ -3,7 +3,7 @@ import { useMagnetic } from '../../hooks/useMagnetic'
 import { sound } from '../../audio/soundEngine'
 
 const base =
-  'group relative inline-flex items-center justify-center gap-3 overflow-hidden font-display uppercase tracking-[0.24em] transition-[color,background-color,border-color,box-shadow,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50'
+  'group relative inline-flex items-center justify-center gap-3 overflow-hidden type-ui transition-[color,background-color,border-color,box-shadow,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50'
 
 const variants = {
   primary:
@@ -15,7 +15,7 @@ const variants = {
 const sizes = {
   sm: 'px-5 py-2.5 text-[11px]',
   md: 'px-7 py-3.5 text-xs',
-  lg: 'px-9 py-4.5 text-sm',
+  lg: 'px-9 py-4.5 text-[13px]',
 }
 
 function Inner({ children, variant }) {

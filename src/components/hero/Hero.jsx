@@ -5,19 +5,34 @@
  * the horizon, the carved floor, then banners and the foreground pillars
  * that frame the view. Each layer moves at its own rate with scroll.
  */
-import { useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { animate, stagger } from 'animejs'
-import { CalendarDays, Hourglass, MapPin, Radio } from '../shared/CraftIcons'
-import { eventConfig } from '../../config/eventConfig'
-import { formatDate, scrollToSection } from '../../utils/links'
+import { CalendarDays, Coins, MapPin, Radio } from '../shared/CraftIcons'
+import { eventConfig, hostLine } from '../../config/eventConfig'
+import { formatShortDate, registrationState, scrollToSection } from '../../utils/links'
 import { useRegister } from '../register/RegisterContext'
 import RoyalButton from '../shared/RoyalButton'
 import Pending from '../shared/Pending'
 import { Colonnade, PalaceSkyline } from '../shared/Architecture'
 import { CarvedFloor, ForegroundPillar, SealDisc } from './CourtyardScenery'
+import ErrorBoundary from '../shared/ErrorBoundary'
+import { getDeviceProfile } from '../../hooks/useDeviceTier'
 
-const statusLabel = { upcoming: 'Opening soon', open: 'Open now', closed: 'Closed' }
+// Sunlit dust in depth (three.js). Desktop, capable GPUs, motion allowed.
+const HeroAtmosphere = lazy(() => import('../../three/scenes/HeroAtmosphere'))
+function useAtmosphere(ready) {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    if (!ready) return
+    const p = getDeviceProfile()
+    if (p.reducedMotion || p.mobile || p.tier !== 'high') return
+    // let the title inscription settle before spending the GPU
+    const t = setTimeout(() => setOn(true), 900)
+    return () => clearTimeout(t)
+  }, [ready])
+  return on
+}
 
 function Banner({ className }) {
   return (
@@ -51,6 +66,7 @@ export default function Hero({ ready }) {
   const yCols = useTransform(scrollYProgress, [0, 1], ['0%', '10%'])
   const yFront = useTransform(scrollYProgress, [0, 1], ['0%', '-8%'])
   const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0])
+  const atmosphere = useAtmosphere(ready)
 
   // Title inscription (anime.js owns the letters)
   useEffect(() => {
@@ -60,23 +76,37 @@ export default function Hero({ ready }) {
       letters.forEach((l) => (l.style.opacity = '1'))
       return
     }
-    const a = animate(letters, {
-      opacity: [0, 1],
-      translateY: ['0.35em', '0em'],
-      filter: ['blur(12px)', 'blur(0px)'],
-      delay: stagger(70, { from: 'center', start: 200 }),
-      duration: 1400,
-      ease: 'outExpo',
-    })
-    return () => a.revert()
+    // Wait (briefly) for the Cinzel Decorative wordmark face, so the letters
+    // are inscribed once in the right font instead of swapping mid-reveal.
+    let a
+    let cancelled = false
+    const fontReady = document.fonts?.load?.('700 1em "Cinzel Decorative"') ?? Promise.resolve()
+    Promise.race([fontReady, new Promise((r) => setTimeout(r, 1200))])
+      .catch(() => {})
+      .then(() => {
+        if (cancelled) return
+        a = animate(letters, {
+          opacity: [0, 1],
+          translateY: ['0.35em', '0em'],
+          filter: ['blur(12px)', 'blur(0px)'],
+          delay: stagger(70, { from: 'center', start: 200 }),
+          duration: 1400,
+          ease: 'outExpo',
+        })
+      })
+    return () => {
+      cancelled = true
+      a?.revert()
+    }
   }, [ready])
 
   const d = eventConfig.dates
+  const reg = registrationState()
   const facts = [
-    { icon: CalendarDays, label: 'Event date', value: formatDate(d.finalRound || d.qualifierRound) },
-    { icon: Hourglass, label: 'Registration deadline', value: formatDate(d.registrationDeadline) },
-    { icon: MapPin, label: 'Location', value: eventConfig.venue },
-    { icon: Radio, label: 'Registration', value: statusLabel[eventConfig.registrationStatus] },
+    { icon: CalendarDays, label: 'Online Qualifier', value: formatShortDate(d.qualifierRound) },
+    { icon: MapPin, label: 'Grand Finals', value: formatShortDate(d.finalRound), note: eventConfig.venue },
+    { icon: Coins, label: 'Prize pool', value: eventConfig.prizePool, accent: true },
+    { icon: Radio, label: 'Registration', value: reg.canRegister ? 'Open now' : reg.status === 'closed' ? 'Closed' : 'Opening soon' },
   ]
 
   return (
@@ -144,6 +174,17 @@ export default function Hero({ ready }) {
       {/* 5. carved stone floor, from the horizon to the viewer */}
       <CarvedFloor className="absolute inset-x-0 bottom-0 h-[29.5%]" />
 
+      {/* sunlit dust hanging in the courtyard air (three.js, fades in) */}
+      {atmosphere && (
+        <ErrorBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 2.5 }} className="absolute inset-0 z-[4]">
+              <HeroAtmosphere className="absolute inset-0" />
+            </motion.div>
+          </Suspense>
+        </ErrorBoundary>
+      )}
+
       <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-charcoal to-transparent" aria-hidden />
       <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_35%,transparent_42%,rgba(14,11,9,.82))]" aria-hidden />
 
@@ -171,14 +212,14 @@ export default function Hero({ ready }) {
           transition={{ delay: 0.2, duration: 1 }}
           className="font-sans text-[11px] font-semibold tracking-[0.5em] text-ivory/80 uppercase sm:text-xs"
         >
-          {eventConfig.hostInstitution} presents
+          {eventConfig.organiser} presents
         </motion.p>
 
         <h1
           id="hero-title"
           ref={title}
           aria-label={eventConfig.eventName}
-          className="mt-6 font-display text-[clamp(2.2rem,8.4vw,7.2rem)] leading-none font-bold tracking-[0.08em] whitespace-nowrap"
+          className="mt-6 font-royal text-[clamp(2rem,7.8vw,6.8rem)] leading-none font-bold tracking-[0.06em] whitespace-nowrap"
           style={{ filter: 'drop-shadow(0 1px 0 rgba(0,0,0,.7)) drop-shadow(0 10px 34px rgba(0,0,0,.6))' }}
         >
           {[...eventConfig.eventName].map((ch, i) => (
@@ -193,7 +234,7 @@ export default function Hero({ ready }) {
           initial={{ opacity: 0 }}
           animate={ready ? { opacity: 1 } : {}}
           transition={{ delay: 1.2, duration: 1.2 }}
-          className="mt-3 font-deva text-[clamp(1.1rem,2.4vw,1.6rem)] tracking-widest text-gold-warm/90"
+          className="mt-3 font-deva text-[clamp(1.15rem,0.9rem+1.1vw,1.7rem)] text-gold-warm/90"
         >
           {eventConfig.eventNameDevanagari}
         </motion.p>
@@ -203,12 +244,11 @@ export default function Hero({ ready }) {
           animate={ready ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 1.4, duration: 1 }}
         >
-          <p className="mt-6 font-display text-[clamp(0.85rem,2vw,1.35rem)] tracking-[0.32em] text-ivory uppercase">
+          <p className="mt-5 font-serif text-[clamp(1rem,0.8rem+1vw,1.5rem)] font-medium tracking-[0.3em] text-ivory uppercase">
             {eventConfig.eventSubtitle}
           </p>
-          <p className="mt-3 font-serif text-lg text-ivory/75 italic sm:text-xl">
-            Hosted by {eventConfig.hostInstitution}
-            {eventConfig.hostCampus ? `, ${eventConfig.hostCampus}` : ''}
+          <p className="mt-3 font-serif text-[clamp(1.1rem,1rem+0.4vw,1.3rem)] text-ivory/75 italic">
+            A national-level Capture The Flag, organised by {hostLine()}
           </p>
 
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
@@ -221,13 +261,14 @@ export default function Hero({ ready }) {
           </div>
 
           <dl className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-px overflow-hidden bg-black/50 shadow-[0_0_0_1px_rgba(176,141,79,.4),0_0_0_7px_rgba(44,33,24,.85),0_0_0_8px_rgba(176,141,79,.25)] md:grid-cols-4">
-            {facts.map(({ icon: Icon, label, value }) => (
+            {facts.map(({ icon: Icon, label, value, note, accent }) => (
               <div key={label} className="recess px-4 py-4 text-left">
                 <dt className="flex items-center gap-2 font-sans text-[10px] tracking-[0.25em] text-gold uppercase">
                   <Icon size={13} aria-hidden /> {label}
                 </dt>
-                <dd className="mt-1.5 font-serif text-lg text-ivory">
+                <dd className={`mt-1.5 font-serif text-lg ${accent ? 'text-gold-warm' : 'text-ivory'}`}>
                   <Pending value={value} />
+                  {note && <span className="block font-sans text-[11px] tracking-wider text-sand/80">{note}</span>}
                 </dd>
               </div>
             ))}

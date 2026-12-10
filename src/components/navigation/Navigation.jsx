@@ -67,7 +67,7 @@ export default function Navigation() {
             aria-label={`${eventConfig.eventName}: back to top`}
           >
             <RoyalSeal size={38} />
-            <span className="hidden font-display text-[15px] font-semibold tracking-[0.3em] text-gold-warm sm:inline">
+            <span className="hidden font-royal text-[17px] font-bold tracking-[0.2em] text-gold-warm sm:inline">
               {eventConfig.eventName}
             </span>
           </button>
@@ -82,7 +82,7 @@ export default function Navigation() {
                     go(n.id)
                   }}
                   aria-current={active === n.id ? 'location' : undefined}
-                  className={`relative px-3 py-2 font-sans text-[12px] font-medium tracking-[0.18em] uppercase transition-colors ${
+                  className={`relative px-2.5 py-2 font-display text-[13px] tracking-[0.16em] uppercase transition-colors ${
                     active === n.id ? 'text-gold-warm' : 'text-ivory/70 hover:text-ivory'
                   }`}
                 >

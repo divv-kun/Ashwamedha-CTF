@@ -14,10 +14,10 @@ import Pending from '../shared/Pending'
 import RoyalButton from '../shared/RoyalButton'
 import { ArchFrame, cuspedArchPath } from '../shared/Architecture'
 import { useRegister } from '../register/RegisterContext'
-import { eventConfig } from '../../config/eventConfig'
+import { eventConfig, hostLine } from '../../config/eventConfig'
 import { competitionConfig } from '../../config/competitionConfig'
-import { tracksConfig } from '../../config/tracksConfig'
 import { challengeConfig } from '../../config/challengeConfig'
+import { formatShortDate } from '../../utils/links'
 
 /* ───────────── Counts on the plinth ───────────── */
 
@@ -49,10 +49,10 @@ function Stat({ value, label }) {
   }, [value])
   return (
     <div className="recess px-2 py-4 text-center">
-      <p ref={ref} className="font-display text-4xl font-semibold text-metal sm:text-5xl">
+      <p ref={ref} className="font-display text-[clamp(2.3rem,1.8rem+2vw,3rem)] leading-none text-metal">
         {String(value).padStart(2, '0')}
       </p>
-      <p className="mt-1.5 font-sans text-[10px] tracking-[0.3em] text-sand uppercase">{label}</p>
+      <p className="type-label mt-2 text-sand">{label}</p>
     </div>
   )
 }
@@ -120,7 +120,7 @@ function Initial({ letter, style }) {
           <circle cx="93" cy="93" r="2.2" />
         </g>
       </svg>
-      <span className="absolute inset-0 grid place-items-center pt-1 font-display text-[3.6rem] leading-none font-semibold text-[#e2cc98] sm:text-[4.4rem]">
+      <span className="absolute inset-0 grid place-items-center pt-1 font-display text-[3.6rem] leading-none text-[#e2cc98] sm:text-[4.4rem]">
         {letter}
       </span>
     </motion.span>
@@ -129,7 +129,7 @@ function Initial({ letter, style }) {
 
 const PASSAGE = [
   'n a realm where knowledge is power and intelligence determines victory, a new quest begins.',
-  'Ashwamedha brings together curious minds, cybersecurity enthusiasts, professionals and digital investigators to test their skills against challenging problems in cybersecurity and digital forensics.',
+  `Organised by ${eventConfig.organiser}, Ashwamedha is a national-level Capture The Flag that opens the palace gates to every seeker of cybersecurity skill. Teams win national visibility, hands-on experience against real-world problems, and a path to placement opportunities, with a ${eventConfig.prizePoolShort} treasury for the victors.`,
   'Enter the arena. Decode the mysteries. Prove your mastery.',
 ]
 
@@ -158,7 +158,7 @@ function Manuscript() {
           <path d="M2 6 H48 M72 6 H118" strokeWidth="0.8" />
           <path d="M60 1 L65 6 L60 11 L55 6 Z" strokeWidth="1" />
         </svg>
-        <p className="mt-6 text-center font-display text-[0.95rem] tracking-[0.2em] uppercase sm:text-base">
+        <p className="mt-6 text-center font-display text-[clamp(0.95rem,0.9rem+0.25vw,1.05rem)] tracking-[0.22em] uppercase">
           {w(2, 0.82, 1, INK.rubric)}
         </p>
       </div>
@@ -191,7 +191,7 @@ function Crest({ inscription }) {
         />
         <path d={cuspedArchPath(600, 140, 11)} fill="none" stroke="rgba(255,228,186,.16)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
       </svg>
-      <p lang="sa" className="engraved absolute inset-x-0 bottom-[16%] text-center font-deva text-[clamp(1rem,1.9vw,1.4rem)] tracking-[0.3em]">
+      <p lang="sa" className="engraved absolute inset-x-0 bottom-[12%] text-center font-deva text-[clamp(1rem,1.9vw,1.4rem)] [word-spacing:0.5em]">
         {inscription}
       </p>
     </div>
@@ -229,7 +229,7 @@ function Alcove({ k, v, delay }) {
           <path d="M12 0 Q16 7 12 14 Q8 7 12 0Z" />
           <path d="M12 14 Q4 12 0 6 Q8 6 12 14Z M12 14 Q20 12 24 6 Q16 6 12 14Z" opacity="0.7" />
         </svg>
-        <dt className="font-display text-[13px] tracking-[0.16em] text-gold-warm uppercase">{k}</dt>
+        <dt className="type-label text-[clamp(0.78rem,0.75rem+0.12vw,0.84rem)] text-gold-warm">{k}</dt>
         <dd className="mt-3 font-serif text-[1.08rem] leading-relaxed text-ivory/85">
           <Pending value={v} />
         </dd>
@@ -240,19 +240,27 @@ function Alcove({ k, v, delay }) {
 
 export default function About() {
   const { openRegister } = useRegister()
-  const qualifiers = competitionConfig.rounds.length
+  const stages = competitionConfig.rounds.length
+  const d = eventConfig.dates
+  const exp = eventConfig.expectedParticipation
 
   const facts = [
     {
       k: 'What is a CTF?',
       v: 'A Capture The Flag is a security contest: solve challenges in cryptography, forensics, exploitation and more to uncover hidden "flags" and score points.',
     },
-    { k: 'Organized by', v: `${eventConfig.hostInstitution}${eventConfig.hostCampus ? `, ${eventConfig.hostCampus}` : ''}` },
-    { k: 'Who can participate', v: 'Students, professionals and law-enforcement personnel, each in their own track.' },
-    { k: 'Competition format', v: competitionConfig.format },
-    { k: 'Team size', v: competitionConfig.teamSize },
-    { k: 'Rounds', v: 'A qualifier round, followed by a final round for the teams that advance.' },
-    { k: 'Mode', v: competitionConfig.mode },
+    { k: 'Organised by', v: hostLine() },
+    { k: 'Why compete', v: eventConfig.purpose.join(' · ') + '.' },
+    { k: 'Who can participate', v: `${eventConfig.eligibility}. Teams of ${eventConfig.teamSize}.` },
+    {
+      k: 'Two stages',
+      v: `Online Qualifier on ${formatShortDate(d.qualifierRound)}; the top ${eventConfig.finalists} teams meet at the Onsite Grand Finals, ${eventConfig.venue}, on ${formatShortDate(d.finalRound)}.`,
+    },
+    { k: 'Registration fee', v: `${eventConfig.registrationFee} ${eventConfig.registrationFeeUnit}` },
+    {
+      k: 'Expected participation',
+      v: `${exp.teams} teams and ${exp.participants} participants expected (projected, not confirmed registrations).`,
+    },
   ]
   const left = facts.slice(0, 3)
   const right = facts.slice(3)
@@ -291,9 +299,9 @@ export default function About() {
               </div>
               {/* plinth */}
               <div className="stone-frame mx-[-6px] grid grid-cols-3 gap-2 sm:mx-[-10px] sm:gap-3">
-                <Stat value={tracksConfig.length} label="Tracks" />
-                <Stat value={qualifiers} label="Rounds" />
-                <Stat value={challengeConfig.length} label="Chambers" />
+                <Stat value={stages} label="Stages" />
+                <Stat value={challengeConfig.length} label="Domains" />
+                <Stat value={eventConfig.finalists} label="Finalist teams" />
               </div>
               <div className="mx-[-14px] h-3 bg-linear-to-b from-[#2a1f16] to-[#1a130e] shadow-[0_18px_30px_-14px_rgba(0,0,0,.9)] sm:mx-[-20px]" aria-hidden />
             </Reveal>

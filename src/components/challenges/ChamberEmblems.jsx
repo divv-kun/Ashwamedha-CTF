@@ -84,6 +84,70 @@ const E = {
       <path data-draw d="M10 46 Q8 52 14 52" />
     </>
   ),
+  boot2root: (
+    <>
+      <path data-draw d="M18 56 V22 L32 12 L46 22 V56" />
+      <path data-draw d="M26 56 V46 Q32 40 38 46 V56" />
+      <path data-draw d="M18 30 H46 M18 38 H46" opacity="0.55" />
+      <path data-draw d="M25 9 L27 3 L32 7 L37 3 L39 9 Z" />
+      <path data-draw d="M10 56 H54" />
+    </>
+  ),
+  iot: (
+    <>
+      <path data-draw d="M16 44 H48 Q45 54 32 54 Q19 54 16 44 Z" />
+      <path data-draw d="M32 44 Q26 36 32 27 Q38 36 32 44 Z" />
+      <path data-draw d="M23 22 Q32 14 41 22" />
+      <path data-draw d="M17 16 Q32 3 47 16" opacity="0.7" />
+      <circle cx="32" cy="38" r="1.6" fill="currentColor" />
+    </>
+  ),
+  web3: (
+    <>
+      <path data-draw d="M6 40 H20 V54 H6 Z" />
+      <path data-draw d="M25 25 H39 V39 H25 Z" />
+      <path data-draw d="M44 10 H58 V24 H44 Z" />
+      <path data-draw d="M20 40 L25 39 M39 25 L44 24" strokeWidth="2.2" />
+      <circle cx="13" cy="47" r="2" fill="currentColor" />
+      <circle cx="32" cy="32" r="2" fill="currentColor" />
+      <circle cx="51" cy="17" r="2" fill="currentColor" />
+    </>
+  ),
+  mobile: (
+    <>
+      <path data-draw d="M23 6 H41 a3 3 0 0 1 3 3 V55 a3 3 0 0 1 -3 3 H23 a3 3 0 0 1 -3 -3 V9 a3 3 0 0 1 3 -3 Z" />
+      <path data-draw d="M28 11 H36" />
+      <circle data-draw cx="32" cy="28" r="5" />
+      <path data-draw d="M30 32 L28.5 41 H35.5 L34 32" />
+      <circle cx="32" cy="51" r="1.6" fill="currentColor" />
+    </>
+  ),
+  ics: (
+    <>
+      <path data-draw d="M4 40 H24 M40 40 H60 M4 50 H24 M40 50 H60" />
+      <path data-draw d="M24 36 H40 V54 H24 Z" />
+      <path data-draw d="M32 36 V24" />
+      <circle data-draw cx="32" cy="17" r="8" />
+      <path data-draw d="M24 17 H40 M32 9 V25" opacity="0.7" />
+      <circle cx="32" cy="45" r="2" fill="currentColor" />
+    </>
+  ),
+  api: (
+    <>
+      <path data-draw d="M22 12 Q14 12 14 20 V28 Q14 32 9 32 Q14 32 14 36 V44 Q14 52 22 52" />
+      <path data-draw d="M42 12 Q50 12 50 20 V28 Q50 32 55 32 Q50 32 50 36 V44 Q50 52 42 52" />
+      <path data-draw d="M24 26 H40 M36 22 L40 26 L36 30" />
+      <path data-draw d="M40 38 H24 M28 34 L24 38 L28 42" />
+    </>
+  ),
+  hardware: (
+    <>
+      <path data-draw d="M18 18 H46 V46 H18 Z" />
+      <path data-draw d="M24 24 H40 V40 H24 Z" opacity="0.6" />
+      <path data-draw d="M25 18 V10 M32 18 V10 M39 18 V10 M25 46 V54 M32 46 V54 M39 46 V54 M18 25 H10 M18 32 H10 M18 39 H10 M46 25 H54 M46 32 H54 M46 39 H54" />
+      <circle cx="28" cy="28" r="1.6" fill="currentColor" />
+    </>
+  ),
   misc: (
     <>
       <circle data-draw cx="32" cy="32" r="22" />

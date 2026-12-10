@@ -7,6 +7,8 @@ import { useRef } from 'react'
 import RoyalButton from '../shared/RoyalButton'
 import { Colonnade, PalaceSkyline } from '../shared/Architecture'
 import { useRegister } from '../register/RegisterContext'
+import { eventConfig } from '../../config/eventConfig'
+import { formatShortDate } from '../../utils/links'
 
 function DistantChariot() {
   return (
@@ -63,11 +65,11 @@ export default function FinalCall() {
       <div className="relative z-10 mx-auto max-w-4xl px-5 pb-[18vh] text-center">
         <motion.h2
           id="final-title"
-          initial={{ opacity: 0, y: 30, letterSpacing: '0.3em' }}
-          whileInView={{ opacity: 1, y: 0, letterSpacing: '0.08em' }}
+          initial={{ opacity: 0, y: 30, letterSpacing: '0.22em' }}
+          whileInView={{ opacity: 1, y: 0, letterSpacing: '0.05em' }}
           viewport={{ once: true }}
           transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-          className="font-display text-[clamp(2.3rem,7vw,5.6rem)] leading-[1.02] font-bold text-ivory drop-shadow-[0_6px_30px_rgba(0,0,0,.5)]"
+          className="font-royal text-[clamp(2.1rem,6.4vw,5.2rem)] leading-[1.05] font-bold text-ivory drop-shadow-[0_6px_30px_rgba(0,0,0,.5)]"
         >
           The Kingdom Awaits.
         </motion.h2>
@@ -76,9 +78,20 @@ export default function FinalCall() {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ delay: 0.5, duration: 1 }}
-          className="mx-auto mt-6 max-w-xl font-serif text-2xl text-ivory/90 italic"
+          className="mx-auto mt-6 max-w-xl text-balance font-serif text-[clamp(1.3rem,1.15rem+0.6vw,1.6rem)] text-ivory/90 italic"
         >
           The trials have been set. The arena awaits. Will you answer the call?
+        </motion.p>
+        <motion.p
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.65, duration: 1 }}
+          className="mt-5 font-sans text-[11px] tracking-[0.3em] text-ivory/80 uppercase"
+        >
+          Online Qualifier · {formatShortDate(eventConfig.dates.qualifierRound)}
+          <span className="mx-3 text-gold" aria-hidden>◆</span>
+          Grand Finals · {formatShortDate(eventConfig.dates.finalRound)}, {eventConfig.venue}
         </motion.p>
         <motion.div
           initial={{ opacity: 0, y: 14 }}

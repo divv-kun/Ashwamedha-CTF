@@ -57,6 +57,20 @@ export function Hourglass(p) {
   )
 }
 
+/** Mohur: a stack of gold coins under a lotus bud. */
+export function Coins(p) {
+  return (
+    <Icon {...p}>
+      <ellipse cx="12" cy="17.5" rx="7" ry="2.5" />
+      <path d="M5 17.5 V14.5 M19 17.5 V14.5" />
+      <ellipse cx="12" cy="14.5" rx="7" ry="2.5" />
+      <path d="M5 14.5 V11.5 M19 14.5 V11.5" {...fine} />
+      <ellipse cx="12" cy="11.5" rx="7" ry="2.5" {...fine} />
+      <path d="M12 3 Q14.5 5.5 12 8 Q9.5 5.5 12 3 Z" />
+    </Icon>
+  )
+}
+
 /** Chhatri pavilion over a marker point. */
 export function MapPin(p) {
   return (

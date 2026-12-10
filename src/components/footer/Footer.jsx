@@ -1,7 +1,7 @@
 import RoyalSeal from '../shared/RoyalSeal'
 import Threshold from '../shared/Threshold'
 import { NAV } from '../../config/navigation'
-import { eventConfig } from '../../config/eventConfig'
+import { eventConfig, hostLine } from '../../config/eventConfig'
 import { officialEmail, scrollToSection } from '../../utils/links'
 
 export default function Footer() {
@@ -15,20 +15,19 @@ export default function Footer() {
           <div className="flex items-center gap-4">
             <RoyalSeal size={56} />
             <div>
-              <p className="font-display text-2xl font-semibold tracking-[0.25em] text-gold-warm">{eventConfig.eventName}</p>
+              <p className="font-royal text-[clamp(1.35rem,1.2rem+0.6vw,1.6rem)] font-bold tracking-[0.16em] text-gold-warm">{eventConfig.eventName}</p>
               <p lang="sa" className="font-deva text-sand/70">
                 {eventConfig.eventNameDevanagari}
               </p>
             </div>
           </div>
-          <p className="mt-6 max-w-sm font-serif text-lg text-sand">
-            Hosted by {eventConfig.hostInstitution}
-            {eventConfig.hostCampus ? `, ${eventConfig.hostCampus}` : ''}.
+          <p className="mt-6 max-w-sm font-sans text-[15px] leading-relaxed text-sand">
+            A national-level Capture The Flag organised by {hostLine()}.
           </p>
         </div>
 
         <nav aria-label="Footer">
-          <h2 className="font-display text-xs tracking-[0.35em] text-gold uppercase">The Kingdom</h2>
+          <h2 className="type-inscription text-gold">The Kingdom</h2>
           <ul className="mt-5 grid grid-cols-2 gap-y-3">
             {links.map((n) => (
               <li key={n.id}>
@@ -48,7 +47,7 @@ export default function Footer() {
         </nav>
 
         <div>
-          <h2 className="font-display text-xs tracking-[0.35em] text-gold uppercase">Reach the court</h2>
+          <h2 className="type-inscription text-gold">Reach the court</h2>
           <p className="mt-5 font-sans text-sm text-ivory/70">
             {email ? (
               <a href={`mailto:${email}`} className="hover:text-gold-warm">

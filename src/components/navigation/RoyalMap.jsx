@@ -11,10 +11,10 @@ const paths = NAV.slice(1).map((n) => `M50 88 Q${(50 + n.x) / 2} ${(88 + n.y) / 
 export default function RoyalMap({ active, onGo, onRegister }) {
   return (
     <div className="mx-auto flex min-h-full max-w-6xl flex-col px-5 pt-20 pb-28 sm:px-8">
-      <p className="text-center font-sans text-[11px] font-semibold tracking-[0.42em] text-gold uppercase">
+      <p className="type-inscription text-center text-gold">
         The Royal Map
       </p>
-      <h2 className="mt-3 text-center font-display text-3xl tracking-wide sm:text-4xl">Explore the Kingdom</h2>
+      <h2 className="type-heading mt-3 text-center text-[clamp(1.9rem,1.5rem+1.6vw,2.4rem)]">Explore the Kingdom</h2>
 
       {/* Illustrated plan (md+) */}
       <div className="relative mx-auto mt-10 hidden aspect-[16/10] w-full md:block">
@@ -63,7 +63,7 @@ export default function RoyalMap({ active, onGo, onRegister }) {
             <span className="block font-display text-sm tracking-wider whitespace-nowrap text-ivory group-hover:text-gold-warm">
               {n.place}
             </span>
-            <span className="block font-sans text-[10px] tracking-[0.25em] text-sand/70 uppercase">{n.label}</span>
+            <span className="type-label block text-sand/70">{n.label}</span>
           </motion.button>
         ))}
       </div>
@@ -80,7 +80,7 @@ export default function RoyalMap({ active, onGo, onRegister }) {
               aria-current={active === n.id ? 'location' : undefined}
             >
               <span className="font-display text-lg tracking-wide">{n.place}</span>
-              <span className="font-sans text-[10px] tracking-[0.25em] text-sand/70 uppercase">{n.label}</span>
+              <span className="type-label text-sand/70">{n.label}</span>
             </button>
           </motion.li>
         ))}

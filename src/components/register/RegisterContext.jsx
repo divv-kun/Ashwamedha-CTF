@@ -4,13 +4,13 @@ import RegisterModal from './RegisterModal'
 const Ctx = createContext({ openRegister: () => {} })
 
 export function RegisterProvider({ children }) {
-  const [state, setState] = useState({ open: false, track: null })
-  const openRegister = useCallback((track = null) => setState({ open: true, track }), [])
-  const close = useCallback(() => setState((s) => ({ ...s, open: false })), [])
+  const [open, setOpen] = useState(false)
+  const openRegister = useCallback(() => setOpen(true), [])
+  const close = useCallback(() => setOpen(false), [])
   return (
     <Ctx.Provider value={{ openRegister }}>
       {children}
-      <RegisterModal open={state.open} initialTrack={state.track} onClose={close} />
+      <RegisterModal open={open} onClose={close} />
     </Ctx.Provider>
   )
 }

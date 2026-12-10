@@ -21,7 +21,7 @@ export default function IntroCaption({ text, sub }) {
 
   return (
     <div ref={ref} className="text-center select-none">
-      <p className="font-display text-[clamp(1.1rem,3.2vw,2.4rem)] tracking-[0.35em] text-gold-warm uppercase">
+      <p className="font-display text-[clamp(1.1rem,3.2vw,2.4rem)] tracking-[0.3em] text-gold-warm uppercase">
         {[...text].map((ch, i) => (
           <span key={i} data-l className="inline-block opacity-0" style={{ whiteSpace: 'pre' }}>
             {ch}
@@ -29,7 +29,7 @@ export default function IntroCaption({ text, sub }) {
         ))}
       </p>
       {sub && (
-        <p lang="sa" className="mt-3 font-deva text-lg text-sand/80 tracking-wider">
+        <p lang="sa" className="mt-3 font-deva text-[clamp(1.05rem,1rem+0.4vw,1.3rem)] text-sand/80">
           {sub}
         </p>
       )}
