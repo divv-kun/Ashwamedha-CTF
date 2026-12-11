@@ -1,104 +1,217 @@
 /**
  * The palace courtyard: the first view after the gates open.
- * Layers (back → front): low sun and rays, the far palace (hazed by
- * distance), the seal disc set into the facade, the courtyard arcade on
- * the horizon, the carved floor, then banners and the foreground pillars
- * that frame the view. Each layer moves at its own rate with scroll.
+ *
+ * The scene is real 3D (three.js, see PalaceCourtyard): a Rajput palace at
+ * golden hour seen from beneath its entrance arch, with the Royal Seal set
+ * into the facade behind the title. The page's words sit over it.
+ *
+ * Entrance (one anime.js timeline): the architecture emerges from shade as
+ * the camera settles, the seal catches the light, the name is inscribed
+ * letter by letter, then the subtitle, the calls to action and the plaque.
+ *
+ * Devices without WebGL (or 'lite' ones) get a still photograph of the
+ * same scene. Reduced motion: the settled view, no entrance, no parallax.
  */
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { animate, stagger } from 'animejs'
+import { createTimeline, stagger } from 'animejs'
 import { CalendarDays, Coins, MapPin, Radio } from '../shared/CraftIcons'
 import { eventConfig, hostLine } from '../../config/eventConfig'
 import { formatShortDate, registrationState, scrollToSection } from '../../utils/links'
 import { useRegister } from '../register/RegisterContext'
 import RoyalButton from '../shared/RoyalButton'
 import Pending from '../shared/Pending'
-import { Colonnade, PalaceSkyline } from '../shared/Architecture'
-import { CarvedFloor, ForegroundPillar, SealDisc } from './CourtyardScenery'
+import { BrassCorner } from '../shared/Ornament'
 import ErrorBoundary from '../shared/ErrorBoundary'
 import { getDeviceProfile } from '../../hooks/useDeviceTier'
 
-// Sunlit dust in depth (three.js). Desktop, capable GPUs, motion allowed.
-const HeroAtmosphere = lazy(() => import('../../three/scenes/HeroAtmosphere'))
-function useAtmosphere(ready) {
-  const [on, setOn] = useState(false)
-  useEffect(() => {
-    if (!ready) return
-    const p = getDeviceProfile()
-    if (p.reducedMotion || p.mobile || p.tier !== 'high') return
-    // let the title inscription settle before spending the GPU
-    const t = setTimeout(() => setOn(true), 900)
-    return () => clearTimeout(t)
-  }, [ready])
-  return on
+const PalaceCourtyard = lazy(() => import('../../three/scenes/PalaceCourtyard'))
+const POSTER = '/hero-poster.jpg'
+
+/* ───────────── framed pieces ───────────── */
+
+/** A call to action set in an engraved brass frame, with diamond finials at either end. */
+function FramedAction({ children, primary = false, ...props }) {
+  return (
+    <span className="group/frame relative inline-flex">
+      <span
+        className={`relative inline-flex p-[3px] transition-[filter,box-shadow] duration-500 group-hover/frame:brightness-125 ${
+          primary
+            ? 'shadow-[0_14px_34px_-16px_rgba(0,0,0,.95),0_0_0_1px_rgba(0,0,0,.55)] group-hover/frame:shadow-[0_14px_40px_-12px_rgba(120,30,40,.9),0_0_0_1px_rgba(0,0,0,.55),0_0_28px_-6px_rgba(226,190,120,.45)]'
+            : 'shadow-[0_14px_34px_-16px_rgba(0,0,0,.95),0_0_0_1px_rgba(0,0,0,.55)]'
+        }`}
+        style={{
+          background:
+            'linear-gradient(180deg,#f0dcae 0%,#c59a52 22%,#7d5726 50%,#b48a48 74%,#e9cf98 100%)',
+        }}
+      >
+        <RoyalButton
+          {...props}
+          className={`border-0! ${primary ? '' : 'bg-[linear-gradient(180deg,rgba(30,18,12,.88),rgba(14,9,6,.92))]! text-gold-warm! backdrop-blur-sm'}`}
+        >
+          {children}
+        </RoyalButton>
+      </span>
+      {[-1, 1].map((s) => (
+        <span
+          key={s}
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rotate-45 border border-[#6d4c22] bg-linear-to-br from-[#f0dcae] to-[#9a7034] transition-transform duration-500 group-hover/frame:scale-125"
+          style={{ [s < 0 ? 'left' : 'right']: '-5px' }}
+        />
+      ))}
+    </span>
+  )
 }
 
-function Banner({ className }) {
+/** A brass rivet head. */
+const Rivet = ({ className }) => (
+  <span
+    aria-hidden
+    className={`absolute h-[7px] w-[7px] rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff1c9,#c79a4f_45%,#5d4019)] shadow-[0_1px_1px_rgba(0,0,0,.7)] ${className}`}
+  />
+)
+
+/**
+ * The event facts on a mounted plaque: a burgundy lacquered panel in a
+ * cast-brass frame, with engraved corners, rivets and brass dividers.
+ */
+function Plaque({ facts }) {
   return (
     <div
-      className={`pointer-events-none absolute top-0 origin-top ${className}`}
-      style={{ animation: 'banner-sway 7s ease-in-out infinite' }}
-      aria-hidden
+      className="relative mx-auto max-w-4xl p-[4px] shadow-[0_30px_60px_-30px_rgba(0,0,0,.95),0_0_0_1px_rgba(0,0,0,.6)]"
+      style={{ background: 'linear-gradient(180deg,#ead3a0 0%,#b88d4a 18%,#6e4b20 50%,#a67d3e 80%,#dfc48c 100%)' }}
     >
-      <svg viewBox="0 0 60 260" className="h-full w-full">
-        <path d="M0 0 H60 V230 L30 260 L0 230 Z" fill="#5b1322" />
-        <path d="M5 0 V226 L30 252 L55 226 V0" fill="none" stroke="#c9a45c" strokeWidth="2" />
-        <circle cx="30" cy="80" r="15" fill="none" stroke="#e4c783" strokeWidth="1.5" />
-        <circle cx="30" cy="80" r="5" fill="#e4c783" />
-        {Array.from({ length: 8 }, (_, i) => (
-          <path key={i} d="M30 60 V65" stroke="#e4c783" strokeWidth="1.5" transform={`rotate(${i * 45} 30 80)`} />
-        ))}
-        <path d="M14 140 L30 152 L46 140 M14 156 L30 168 L46 156" fill="none" stroke="#c9a45c" strokeWidth="1.5" />
-      </svg>
+      <div
+        className="relative px-2 py-2 sm:px-3"
+        style={{
+          background:
+            'radial-gradient(120% 140% at 50% 0%, rgba(255,214,150,.10), transparent 55%), linear-gradient(180deg,#53131f 0%,#3d0d17 55%,#2c0a11 100%)',
+          boxShadow: 'inset 0 1px 0 rgba(255,228,186,.18), inset 0 -10px 24px rgba(0,0,0,.45)',
+        }}
+      >
+        {/* engraved inner border */}
+        <span className="pointer-events-none absolute inset-[7px] border border-[#c9a45c]/35" aria-hidden />
+        <span className="pointer-events-none absolute inset-[10px] border border-black/40" aria-hidden />
+        <BrassCorner className="pointer-events-none absolute top-1.5 left-1.5 h-7 w-7" />
+        <BrassCorner className="pointer-events-none absolute top-1.5 right-1.5 h-7 w-7 rotate-90" />
+        <BrassCorner className="pointer-events-none absolute bottom-1.5 left-1.5 h-7 w-7 -rotate-90" />
+        <BrassCorner className="pointer-events-none absolute right-1.5 bottom-1.5 h-7 w-7 rotate-180" />
+        <Rivet className="top-[3px] left-1/2 -translate-x-1/2" />
+        <Rivet className="bottom-[3px] left-1/2 -translate-x-1/2" />
+        <Rivet className="top-1/2 left-[3px] -translate-y-1/2" />
+        <Rivet className="top-1/2 right-[3px] -translate-y-1/2" />
+
+        <dl className="relative grid grid-cols-2 md:grid-cols-4">
+          {facts.map(({ icon: Icon, label, value, note, accent }, i) => (
+            <div
+              key={label}
+              className={`relative px-4 py-4 text-left sm:px-6 sm:py-5 ${i % 2 ? 'border-l border-[#c9a45c]/25' : ''} ${
+                i > 1 ? 'border-t border-[#c9a45c]/25 md:border-t-0' : ''
+              } ${i === 2 ? 'md:border-l' : ''}`}
+            >
+              {i > 0 && (
+                <span
+                  aria-hidden
+                  className={`absolute top-1/2 -left-[3.5px] hidden h-1.5 w-1.5 -translate-y-1/2 rotate-45 bg-[#d9b874] md:block`}
+                />
+              )}
+              <dt className="flex items-center gap-2 font-sans text-[10px] tracking-[0.25em] text-[#d9b874] uppercase">
+                <Icon size={13} aria-hidden /> {label}
+              </dt>
+              <dd className={`mt-1.5 font-serif text-lg ${accent ? 'text-gold-warm' : 'text-ivory'}`}>
+                <Pending value={value} />
+                {note && <span className="block font-sans text-[11px] tracking-wider text-sand/85">{note}</span>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </div>
   )
 }
 
+/* ───────────── the section ───────────── */
+
+function useSceneMode() {
+  return useMemo(() => {
+    const p = getDeviceProfile()
+    const webgl = p.webgl !== false && p.tier !== 'lite'
+    return { webgl, still: p.reducedMotion, quality: p.tier === 'high' ? 'high' : 'low' }
+  }, [])
+}
+
 export default function Hero({ ready }) {
   const ref = useRef(null)
-  const title = useRef(null)
+  const content = useRef(null)
   const { openRegister } = useRegister()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const ySky = useTransform(scrollYProgress, [0, 1], ['0%', '25%'])
-  const yPalace = useTransform(scrollYProgress, [0, 1], ['0%', '18%'])
-  const yDisc = useTransform(scrollYProgress, [0, 1], ['0%', '30%'])
-  const yCols = useTransform(scrollYProgress, [0, 1], ['0%', '10%'])
-  const yFront = useTransform(scrollYProgress, [0, 1], ['0%', '-8%'])
   const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0])
-  const atmosphere = useAtmosphere(ready)
+  const lift = useTransform(scrollYProgress, [0, 1], ['0%', '-12%'])
 
-  // Title inscription (anime.js owns the letters)
+  const mode = useSceneMode()
+  // The scene reads this every frame; the entrance timeline animates it.
+  const reveal = useRef({ arch: mode.still ? 1 : 0, seal: mode.still ? 1 : 0, still: mode.still }).current
+  const [sceneReady, setSceneReady] = useState(!mode.webgl)
+  const [posterOk, setPosterOk] = useState(true)
+  const onSceneReady = useCallback(() => setSceneReady(true), [])
+  // Mount the 3D scene once the intro has handed over (it has its own WebGL scene).
+  const mountScene = mode.webgl && ready
+
+  // If the scene is slow to arrive, do not hold the words back for it.
+  const [timedOut, setTimedOut] = useState(false)
   useEffect(() => {
-    if (!ready || !title.current) return
-    const letters = title.current.querySelectorAll('[data-l]')
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      letters.forEach((l) => (l.style.opacity = '1'))
+    if (!ready) return
+    const t = setTimeout(() => setTimedOut(true), 2200)
+    return () => clearTimeout(t)
+  }, [ready])
+  const go = ready && (sceneReady || timedOut)
+
+  // The entrance: architecture, seal, name, words, actions, plaque.
+  useEffect(() => {
+    const root = content.current
+    if (!go || !root) return
+    const q = (s) => root.querySelectorAll(s)
+    if (mode.still) {
+      q('[data-enter],[data-l]').forEach((el) => (el.style.opacity = '1'))
+      reveal.arch = 1
+      reveal.seal = 1
       return
     }
-    // Wait (briefly) for the Cinzel Decorative wordmark face, so the letters
-    // are inscribed once in the right font instead of swapping mid-reveal.
-    let a
+    let tl
     let cancelled = false
-    const fontReady = document.fonts?.load?.('700 1em "Cinzel Decorative"') ?? Promise.resolve()
-    Promise.race([fontReady, new Promise((r) => setTimeout(r, 1200))])
+    // Inscribe the name once its face has loaded, never mid-swap.
+    const fontReady = document.fonts?.load?.('600 1em "Cormorant Garamond"') ?? Promise.resolve()
+    Promise.race([fontReady, new Promise((r) => setTimeout(r, 900))])
       .catch(() => {})
       .then(() => {
         if (cancelled) return
-        a = animate(letters, {
-          opacity: [0, 1],
-          translateY: ['0.35em', '0em'],
-          filter: ['blur(12px)', 'blur(0px)'],
-          delay: stagger(70, { from: 'center', start: 200 }),
-          duration: 1400,
-          ease: 'outExpo',
-        })
+        tl = createTimeline({ defaults: { ease: 'outExpo' } })
+          .add(reveal, { arch: [reveal.arch, 1], duration: 3000, ease: 'inOutSine' }, 0)
+          .add(reveal, { seal: [0, 1], duration: 1800, ease: 'outCubic' }, 1100)
+          .add(q('[data-enter="kicker"]'), { opacity: [0, 1], translateY: [10, 0], duration: 1100 }, 1300)
+          .add(
+            q('[data-l]'),
+            {
+              opacity: [0, 1],
+              translateY: ['0.28em', '0em'],
+              filter: ['blur(10px)', 'blur(0px)'],
+              duration: 1500,
+              delay: stagger(65, { from: 'center' }),
+            },
+            1450,
+          )
+          .add(q('[data-enter="rule"]'), { opacity: [0, 1], scaleX: [0, 1], duration: 1400 }, 2100)
+          .add(q('[data-enter="words"]'), { opacity: [0, 1], translateY: [14, 0], duration: 1200, delay: stagger(140) }, 2250)
+          .add(q('[data-enter="actions"]'), { opacity: [0, 1], translateY: [16, 0], duration: 1100 }, 2700)
+          .add(q('[data-enter="plaque"]'), { opacity: [0, 1], translateY: [22, 0], duration: 1300 }, 2950)
+          .add(q('[data-enter="cue"]'), { opacity: [0, 1], duration: 900 }, 3500)
       })
     return () => {
       cancelled = true
-      a?.revert()
+      tl?.revert()
     }
-  }, [ready])
+  }, [go, mode.still, reveal])
 
   const d = eventConfig.dates
   const reg = registrationState()
@@ -108,180 +221,125 @@ export default function Hero({ ready }) {
     { icon: Coins, label: 'Prize pool', value: eventConfig.prizePool, accent: true },
     { icon: Radio, label: 'Registration', value: reg.canRegister ? 'Open now' : reg.status === 'closed' ? 'Closed' : 'Opening soon' },
   ]
+  const hidden = { opacity: 0 }
 
   return (
     <section
       id="home"
       ref={ref}
       aria-labelledby="hero-title"
-      className="relative flex min-h-[100svh] items-center justify-center overflow-hidden pt-24 pb-28"
+      className="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-[#120b08] pt-28 pb-24 sm:pb-20"
     >
-      {/* 1. sky: low sun behind the palace */}
-      <motion.div style={{ y: ySky }} className="absolute inset-0" aria-hidden>
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(60% 46% at 50% 40%, #f3d39a 0%, #c98a48 20%, #7a3420 42%, #33130d 64%, #110a07 100%)',
-          }}
-        />
-        <div
-          className="absolute -inset-x-1/4 -top-1/4 h-[120%] opacity-40 mix-blend-screen"
-          style={{
-            background:
-              'repeating-conic-gradient(from 180deg at 50% 38%, rgba(255,226,170,.2) 0deg 3deg, transparent 3deg 14deg)',
-            maskImage: 'radial-gradient(60% 60% at 50% 40%, black, transparent 75%)',
-            WebkitMaskImage: 'radial-gradient(60% 60% at 50% 40%, black, transparent 75%)',
-            animation: 'drift-rays 12s ease-in-out infinite',
-          }}
-        />
-      </motion.div>
+      {/* the palace */}
+      <div className="absolute inset-0" aria-hidden>
+        {!mode.webgl && posterOk && (
+          <img
+            src={POSTER}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+            fetchPriority="high"
+            onError={() => setPosterOk(false)}
+          />
+        )}
+        {mountScene && (
+          <ErrorBoundary fallback={null}>
+            <Suspense fallback={null}>
+              <PalaceCourtyard
+                reveal={reveal}
+                scroll={scrollYProgress}
+                quality={mode.quality}
+                still={mode.still}
+                onReady={onSceneReady}
+                className="absolute inset-0"
+              />
+            </Suspense>
+          </ErrorBoundary>
+        )}
+      </div>
 
-      {/* 2. far palace: softened and lightened by distance */}
-      <motion.div style={{ y: yPalace }} className="absolute inset-x-0 bottom-[38%] h-[40%]" aria-hidden>
-        <PalaceSkyline className="h-full w-full opacity-80 blur-[1.2px]" fill="#4a2318" />
-      </motion.div>
-      {/* haze between the palace and the courtyard wall */}
+      {/* light for the words: the nav's ground at the top, a soft shade behind the inscription, the page below */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-linear-to-b from-[#0e0907]/85 to-transparent" aria-hidden />
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-[30%] h-[34%] mix-blend-screen"
-        style={{ background: 'linear-gradient(0deg, rgba(232,168,104,.26) 0%, rgba(214,140,84,.10) 45%, transparent 100%)' }}
+        className="pointer-events-none absolute inset-0"
+        style={{ background: 'radial-gradient(56% 30% at 50% 33%, rgba(16,7,5,.72), rgba(16,7,5,.32) 55%, transparent 82%)' }}
+        aria-hidden
+      />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-linear-to-t from-charcoal via-charcoal/60 to-transparent" aria-hidden />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: 'radial-gradient(130% 90% at 50% 40%, transparent 55%, rgba(10,6,4,.7))' }}
         aria-hidden
       />
 
-      {/* 3. the Royal Seal, engraved into a gilded glass disc on the facade */}
-      <motion.div
-        style={{ y: yDisc }}
-        initial={{ opacity: 0, scale: 0.96 }}
-        animate={ready ? { opacity: 0.62, scale: 1 } : {}}
-        transition={{ duration: 2.2, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-none absolute top-[45%] left-1/2 -mt-[min(43vw,350px)] -ml-[min(43vw,350px)] w-[min(86vw,700px)]"
-        aria-hidden
-      >
-        <SealDisc />
-      </motion.div>
-
-      {/* 4. courtyard wall: an arcade standing on the horizon */}
-      <motion.div style={{ y: yCols }} className="absolute inset-x-0 bottom-[29%] h-[24%]" aria-hidden>
-        <Colonnade count={11} height={200} className="h-full w-full" fill="#22130c" stroke="rgba(214,160,96,.32)" />
-      </motion.div>
-      {/* ground mist where the floor meets the wall */}
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-[22%] h-[14%] mix-blend-screen"
-        style={{ background: 'radial-gradient(60% 50% at 50% 50%, rgba(240,186,124,.16), transparent 75%)' }}
-        aria-hidden
-      />
-
-      {/* 5. carved stone floor, from the horizon to the viewer */}
-      <CarvedFloor className="absolute inset-x-0 bottom-0 h-[29.5%]" />
-
-      {/* sunlit dust hanging in the courtyard air (three.js, fades in) */}
-      {atmosphere && (
-        <ErrorBoundary fallback={null}>
-          <Suspense fallback={null}>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 2.5 }} className="absolute inset-0 z-[4]">
-              <HeroAtmosphere className="absolute inset-0" />
-            </motion.div>
-          </Suspense>
-        </ErrorBoundary>
-      )}
-
-      <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-charcoal to-transparent" aria-hidden />
-      <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_35%,transparent_42%,rgba(14,11,9,.82))]" aria-hidden />
-
-      {/* 6. foreground: banners hang from the lintel, behind the pillars that frame the view */}
-      <Banner className="left-[clamp(64px,15vw,250px)] hidden h-[38vh] w-[clamp(36px,3.6vw,60px)] sm:block" />
-      <Banner className="right-[clamp(64px,15vw,250px)] hidden h-[38vh] w-[clamp(36px,3.6vw,60px)] sm:block" />
-      <motion.div style={{ y: yFront }} className="absolute -top-[2%] -bottom-[10%] left-0 z-[5] w-[clamp(52px,19vw,300px)]">
-        <ForegroundPillar className="h-full w-full" />
-      </motion.div>
-      <motion.div style={{ y: yFront }} className="absolute -top-[2%] -bottom-[10%] right-0 z-[5] w-[clamp(52px,19vw,300px)]">
-        <ForegroundPillar className="h-full w-full" flip />
-      </motion.div>
-      {/* foreground shadow falling across the edges of the frame */}
-      <div
-        className="pointer-events-none absolute inset-0 z-[5]"
-        style={{ background: 'linear-gradient(90deg, rgba(6,4,3,.55), transparent 22%, transparent 78%, rgba(6,4,3,.55))' }}
-        aria-hidden
-      />
-
-      {/* content */}
-      <motion.div style={{ opacity: fade }} className="relative z-10 mx-auto max-w-6xl px-5 text-center">
-        <motion.p
-          initial={{ opacity: 0, y: 10 }}
-          animate={ready ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.2, duration: 1 }}
-          className="font-sans text-[11px] font-semibold tracking-[0.5em] text-ivory/80 uppercase sm:text-xs"
+      {/* the words */}
+      <motion.div ref={content} style={{ opacity: fade, y: lift }} className="relative z-10 mx-auto w-full max-w-6xl px-5 text-center">
+        <p
+          data-enter="kicker"
+          style={hidden}
+          className="flex items-center justify-center gap-4 font-sans text-[11px] font-semibold tracking-[0.5em] text-ivory/90 uppercase [text-shadow:0_1px_2px_rgba(0,0,0,.9),0_0_14px_rgba(0,0,0,.8)] sm:text-xs"
         >
+          <span className="h-px w-8 bg-linear-to-r from-transparent to-gold-warm/70 sm:w-14" aria-hidden />
           {eventConfig.organiser} presents
-        </motion.p>
+          <span className="h-px w-8 bg-linear-to-l from-transparent to-gold-warm/70 sm:w-14" aria-hidden />
+        </p>
 
         <h1
           id="hero-title"
-          ref={title}
           aria-label={eventConfig.eventName}
-          className="mt-6 font-royal text-[clamp(2rem,7.8vw,6.8rem)] leading-none font-bold tracking-[0.06em] whitespace-nowrap"
-          style={{ filter: 'drop-shadow(0 1px 0 rgba(0,0,0,.7)) drop-shadow(0 10px 34px rgba(0,0,0,.6))' }}
+          className="hero-title mt-5 font-serif text-[clamp(2.5rem,9.2vw,8.4rem)] leading-[0.92] font-semibold tracking-[0.12em] whitespace-nowrap sm:mt-6"
         >
           {[...eventConfig.eventName].map((ch, i) => (
-            <span key={i} data-l aria-hidden className="inline-block text-metal opacity-0">
+            <span key={i} data-l aria-hidden className="text-engraved inline-block" style={hidden}>
               {ch}
             </span>
           ))}
         </h1>
 
-        <motion.p
+        <div data-enter="rule" style={hidden} className="mx-auto mt-4 flex max-w-md items-center justify-center gap-3" aria-hidden>
+          <span className="h-px flex-1 bg-linear-to-r from-transparent via-[#d9b874]/70 to-[#d9b874]" />
+          <span className="h-2 w-2 rotate-45 border border-[#d9b874] bg-[#5a1822]" />
+          <span className="h-px flex-1 bg-linear-to-l from-transparent via-[#d9b874]/70 to-[#d9b874]" />
+        </div>
+
+        <p
           lang="sa"
-          initial={{ opacity: 0 }}
-          animate={ready ? { opacity: 1 } : {}}
-          transition={{ delay: 1.2, duration: 1.2 }}
-          className="mt-3 font-deva text-[clamp(1.15rem,0.9rem+1.1vw,1.7rem)] text-gold-warm/90"
+          data-enter="words"
+          style={hidden}
+          className="mt-3 font-deva text-[clamp(1.15rem,0.9rem+1.1vw,1.7rem)] text-[#e2c88e] [text-shadow:0_2px_10px_rgba(0,0,0,.8)]"
         >
           {eventConfig.eventNameDevanagari}
-        </motion.p>
+        </p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={ready ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 1.4, duration: 1 }}
-        >
-          <p className="mt-5 font-serif text-[clamp(1rem,0.8rem+1vw,1.5rem)] font-medium tracking-[0.3em] text-ivory uppercase">
+        <div data-enter="words" style={hidden}>
+          <p className="mt-4 font-serif text-[clamp(1rem,0.8rem+0.9vw,1.4rem)] font-medium tracking-[0.32em] text-ivory uppercase [text-shadow:0_2px_12px_rgba(0,0,0,.85)]">
             {eventConfig.eventSubtitle}
           </p>
-          <p className="mt-3 font-serif text-[clamp(1.1rem,1rem+0.4vw,1.3rem)] text-ivory/75 italic">
+          <p className="mt-2 font-serif text-[clamp(1.05rem,1rem+0.35vw,1.25rem)] text-ivory/85 italic [text-shadow:0_2px_10px_rgba(0,0,0,.9)]">
             A national-level Capture The Flag, organised by {hostLine()}
           </p>
+        </div>
 
-          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <RoyalButton size="lg" magnetic onClick={() => openRegister()}>
-              Register for the quest
-            </RoyalButton>
-            <RoyalButton variant="ghost" size="lg" onClick={() => scrollToSection('about')}>
-              Explore the kingdom
-            </RoyalButton>
-          </div>
+        <div data-enter="actions" style={hidden} className="mt-9 flex flex-col items-center justify-center gap-5 sm:flex-row sm:gap-7">
+          <FramedAction primary size="lg" magnetic onClick={() => openRegister()}>
+            Register for the quest
+          </FramedAction>
+          <FramedAction variant="ghost" size="lg" onClick={() => scrollToSection('about')}>
+            Explore the kingdom
+          </FramedAction>
+        </div>
 
-          <dl className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-px overflow-hidden bg-black/50 shadow-[0_0_0_1px_rgba(176,141,79,.4),0_0_0_7px_rgba(44,33,24,.85),0_0_0_8px_rgba(176,141,79,.25)] md:grid-cols-4">
-            {facts.map(({ icon: Icon, label, value, note, accent }) => (
-              <div key={label} className="recess px-4 py-4 text-left">
-                <dt className="flex items-center gap-2 font-sans text-[10px] tracking-[0.25em] text-gold uppercase">
-                  <Icon size={13} aria-hidden /> {label}
-                </dt>
-                <dd className={`mt-1.5 font-serif text-lg ${accent ? 'text-gold-warm' : 'text-ivory'}`}>
-                  <Pending value={value} />
-                  {note && <span className="block font-sans text-[11px] tracking-wider text-sand/80">{note}</span>}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </motion.div>
+        <div data-enter="plaque" style={hidden} className="mt-11">
+          <Plaque facts={facts} />
+        </div>
       </motion.div>
 
       {/* ornamental scroll indicator */}
       <button
+        data-enter="cue"
+        style={{ ...hidden, animation: 'bob 2.6s ease-in-out infinite' }}
         onClick={() => scrollToSection('about')}
         aria-label="Scroll to About"
-        className="absolute bottom-24 left-1/2 z-10 -translate-x-1/2 text-gold-warm sm:bottom-8"
-        style={{ animation: 'bob 2.6s ease-in-out infinite' }}
+        className="absolute bottom-24 left-1/2 z-10 -translate-x-1/2 text-gold-warm sm:bottom-5"
       >
         <svg width="28" height="54" viewBox="0 0 28 54" fill="none" stroke="currentColor" aria-hidden>
           <path d="M14 2 V40" strokeWidth="1" />
