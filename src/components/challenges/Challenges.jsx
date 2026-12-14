@@ -32,11 +32,14 @@ function Chamber({ domains, index, selected, onSelect }) {
       >
         <StoneCrown className="block w-full" lobes={[7, 9, 11, 9, 7][index % 5]} />
         <span className="gate-recess">
+          <span aria-hidden className="gate-doors" />
           <span className="gate-number font-serif">{String(index + 1).padStart(2, '0')}</span>
           <ChamberEmblem kind={main.emblem} className="gate-seal" />
           <span className="gate-name font-serif italic">{main.chamber}</span>
         </span>
-        <span className="gate-plaque font-display">{title}</span>
+        <span className="gate-plaque font-display">
+          {domains.map(domain => <span key={domain.id}>{domain.title}</span>)}
+        </span>
       </button>
     </li>
   )
@@ -50,10 +53,10 @@ function Account({ domains, onClose }) {
     const el = ref.current
     el.focus({ preventScroll: true })
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    el.scrollIntoView({ block: 'nearest', behavior: reduce ? 'instant' : 'smooth' })
+    el.scrollIntoView({ block: 'start', behavior: reduce ? 'instant' : 'smooth' })
   }, [first])
   return (
-    <div id="chamber-detail" aria-live="polite" className="scroll-mt-24 focus:outline-none"
+    <div id="chamber-detail" aria-live="polite" className="scroll-mt-24 scroll-mb-24 focus:outline-none sm:scroll-mb-6"
       tabIndex={-1} ref={ref} onKeyDown={(event) => { if (event.key === 'Escape') onClose() }}>
       {first && (
         <motion.div key={first} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}

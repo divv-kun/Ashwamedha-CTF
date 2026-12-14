@@ -49,6 +49,24 @@
     linear-gradient(90deg,#59321e,#cc8e5f 23%,#723c29 35%,#b5774f 48%,#492516 76%,#ba784a 90%,#582817);
 }
 .gate-recess::after {left:auto;right:0}
+.gate-doors {
+  position:absolute;
+  inset:0 10%;
+  overflow:hidden;
+  pointer-events:none;
+  background:radial-gradient(ellipse at center,#ae602942,transparent 72%);
+}
+.gate-doors::before,.gate-doors::after {
+  content:'';
+  position:absolute;
+  inset:0 50% 0 0;
+  background:linear-gradient(transparent,#180b0ab3 45%,#13070799);
+  border-right:1px solid #ca965124;
+}
+.gate-doors::after {inset:0 0 0 50%;border:0}
+.royal-gate:is(:hover,:focus-visible,[aria-expanded=true]) .gate-doors::before {transform:translateX(-65%)}
+.royal-gate:is(:hover,:focus-visible,[aria-expanded=true]) .gate-doors::after {transform:translateX(65%)}
+.gate-name,.gate-seal {position:relative}
 .gate-number {
   position:relative;
   margin-top:-1.25em;
@@ -67,8 +85,14 @@
   text-wrap:balance;
   color:#edd3ab;
 }
+.gate-plaque span + span {
+  margin:.2rem auto 0;
+  padding-top:.2rem;
+  border-top:1px solid #cc996457;
+}
 .gate-plaque {
   display:grid;
+  grid-template-columns:minmax(0,1fr);
   align-content:center;
   padding:.65rem .45rem;
   min-height:5rem;
@@ -92,6 +116,7 @@
 .royal-gate:is(:hover,:focus-visible,[aria-expanded=true]) .gate-seal {color:#ffdf98}
 .royal-gate[aria-expanded=true] .gate-plaque {background:#712633}
 @media (prefers-reduced-motion:no-preference) {
+  .gate-doors::before,.gate-doors::after {transition:transform .55s ease-out}
   .gate-seal {transition:color .4s,transform .45s}
   .royal-gate:is(:hover,:focus-visible,[aria-expanded=true]) .gate-seal {transform:translateY(-3px)}
   .royal-gate:is(:hover,:focus-visible)::after {transform:translateX(100%);transition:transform .85s}
