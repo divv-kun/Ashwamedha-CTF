@@ -70,13 +70,18 @@ export default function Footer() {
           )}
         </div>
       </div>
-      <div className="groove-t mx-auto mt-16 flex max-w-6xl flex-col items-center justify-between gap-3 px-5 pt-8 font-sans text-xs text-sand/50 sm:flex-row sm:px-8">
+      <div className="groove-t mx-auto mt-16 flex max-w-6xl flex-col items-center justify-between gap-3 px-5 pt-8 font-sans text-xs text-sand/75 sm:flex-row sm:px-8">
         <p>
           © {new Date().getFullYear()} {eventConfig.eventName} · {eventConfig.hostInstitution}
         </p>
         <button
           onClick={() => {
-            sessionStorage.removeItem('ashwamedha:intro-seen')
+            // Chandransh : Private/sandboxed browsers mein sessionStorage throw kar sakta hai, isliye try/catch lagaya.
+            try {
+              sessionStorage.removeItem('ashwamedha:intro-seen')
+            } catch {
+              /* storage blocked: ignore */
+            }
             window.location.reload()
           }}
           className="tracking-[0.2em] uppercase hover:text-gold-warm"

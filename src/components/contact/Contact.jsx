@@ -13,6 +13,7 @@ import RoyalEmblem from '../shared/RoyalEmblem'
 import { contactConfig } from '../../config/contactConfig'
 import { eventConfig } from '../../config/eventConfig'
 import { mailto, officialEmail } from '../../utils/links'
+import { safeExternalUrl } from '../../config/ctfdConfig'
 
 /** One council niche: emblem in the recess, the members below it, a brass nameplate at its foot. */
 function Niche({ title, emblem, people, delay }) {
@@ -165,12 +166,14 @@ export default function Contact() {
           </div>
         </Reveal>
 
-        {eventConfig.mapEmbedUrl && (
+        {safeExternalUrl(eventConfig.mapEmbedUrl) && (
           <Reveal delay={0.15} className="mt-8">
+            {/* Chandransh : Map iframe par sandbox aur safeExternalUrl lagaya hai. */}
             <iframe
               title="Venue map"
-              src={eventConfig.mapEmbedUrl}
+              src={safeExternalUrl(eventConfig.mapEmbedUrl)}
               loading="lazy"
+              sandbox="allow-scripts allow-same-origin"
               referrerPolicy="no-referrer-when-downgrade"
               className="h-72 w-full border-[8px] border-stone-light grayscale-[.4] sepia-[.3]"
             />

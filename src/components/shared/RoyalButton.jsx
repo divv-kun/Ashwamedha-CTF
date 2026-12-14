@@ -1,6 +1,7 @@
 import { forwardRef } from 'react'
 import { useMagnetic } from '../../hooks/useMagnetic'
 import { sound } from '../../audio/soundEngine'
+import { safeExternalUrl } from '../../config/ctfdConfig'
 
 const base =
   'group relative inline-flex items-center justify-center gap-3 overflow-hidden type-ui transition-[color,background-color,border-color,box-shadow,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50'
@@ -50,10 +51,13 @@ const RoyalButton = forwardRef(function RoyalButton(
   const wrap = (el) => (magnetic ? <span ref={mag} className="inline-block will-change-transform">{el}</span> : el)
 
   if (href) {
-    const external = /^https?:/.test(href)
+    // Chandransh : Sirf safe URL schemes (https/http/mailto/tel/relative) hi allow karte hain.
+    const safeHref = safeExternalUrl(href)
+    if (!safeHref) return null
+    const external = /^https?:/.test(safeHref)
     return wrap(
       <a
-        href={href}
+        href={safeHref}
         className={cls}
         onClick={handle}
         data-cursor="hover"
