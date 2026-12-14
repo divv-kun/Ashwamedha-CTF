@@ -197,6 +197,10 @@ export function ArchNiche({ w = 200, h = 260, cusps = 9, rim = 12, lit = 0.12, c
   const outer = cuspedArchPath(w, h, cusps, true)
   const inner = cuspedArchPath(w - rim * 2, h - rim, cusps, true)
   const line = cuspedArchPath(w - rim * 2 - 12, h - rim - 6, cusps, true)
+  // Lamplight at the crown: an opaque mix of the recess dark and warm stone.
+  const k = Math.min(1, lit * 3.5)
+  const mix = (d, l) => Math.round(d + (l - d) * k)
+  const glow = `rgb(${mix(26, 160)},${mix(18, 120)},${mix(12, 80)})`
   return (
     <div className={`relative ${className}`} style={{ aspectRatio: `${w} / ${h}` }}>
       <svg viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 h-full w-full" aria-hidden>
@@ -207,7 +211,7 @@ export function ArchNiche({ w = 200, h = 260, cusps = 9, rim = 12, lit = 0.12, c
             <stop offset="1" stopColor="#251b13" />
           </linearGradient>
           <radialGradient id={`${uid}-recess`} cx="50%" cy="8%" r="95%">
-            <stop offset="0" stopColor={`rgba(255,206,140,${lit})`} />
+            <stop offset="0" stopColor={glow} />
             <stop offset="0.45" stopColor="#1a120c" />
             <stop offset="1" stopColor="#0f0a07" />
           </radialGradient>
