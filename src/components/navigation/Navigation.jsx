@@ -112,7 +112,7 @@ export default function Navigation() {
             </span>
           </button>
 
-          <ul className="ml-auto hidden items-center gap-1 lg:flex">
+          <ul className="ml-auto hidden items-center gap-1 min-[1360px]:flex">
             {NAV.filter((n) => n.inNav).map((n) => (
               <li key={n.id}>
                 <a
@@ -141,7 +141,7 @@ export default function Navigation() {
             ))}
           </ul>
 
-          <div className="ml-auto flex items-center gap-2 lg:ml-4">
+          <div className="ml-auto flex items-center gap-2 min-[1360px]:ml-4">
             <button
               onClick={toggle}
               aria-label={muted ? 'Unmute ambient sound' : 'Mute ambient sound'}
