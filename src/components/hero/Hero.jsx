@@ -23,10 +23,10 @@ import RoyalButton from '../shared/RoyalButton'
 import Pending from '../shared/Pending'
 import { BrassCorner } from '../shared/Ornament'
 import ErrorBoundary from '../shared/ErrorBoundary'
-import FrameSequenceCanvas from '../shared/FrameSequenceCanvas'
 import { getDeviceProfile } from '../../hooks/useDeviceTier'
 
 const HERO_POSTER = '/frames/scene2/f_001.webp'
+const HERO_VIDEO = '/hero-courtyard.mp4'
 
 // Chandransh : Lite ya error fallback par crisp courtyard frame render karte hain.
 function HeroFallbackBackdrop() {
@@ -238,17 +238,19 @@ export default function Hero({ ready }) {
       <div className="absolute inset-0" aria-hidden>
         {!mode.animated && <HeroFallbackBackdrop />}
         {mountScene && (
-          <ErrorBoundary name="HeroFrames" fallback={<HeroFallbackBackdrop />}>
-            {/* Chandransh : scene2 ke 240 WebP frames courtyard mein lagatar smoothly aage-peeche breathe karte hain. */}
-            <FrameSequenceCanvas
-              name="hero"
-              basePath="/frames/scene2"
-              frameCount={240}
+          <ErrorBoundary name="HeroVideo" fallback={<HeroFallbackBackdrop />}>
+            {/* Chandransh : Hardware-decoded seamless ping-pong MP4 video se 0% CPU lag ke saath natural courtyard motion milta hai. */}
+            <video
+              src={HERO_VIDEO}
               poster={HERO_POSTER}
-              mode="pingpong"
-              duration={10}
-              onReady={onSceneReady}
-              className="absolute inset-0 h-full w-full"
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="auto"
+              onCanPlay={onSceneReady}
+              onLoadedData={onSceneReady}
+              className="absolute inset-0 h-full w-full object-cover"
             />
           </ErrorBoundary>
         )}

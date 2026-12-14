@@ -1,4 +1,4 @@
-// Chandransh : Sliding-window WebP frame engine — saare frames fetch hote hain aur GPU mein sirf aas-paas ke frames decode rehte hain.
+// Chandransh : Zero-lag WebP frame scrubber — saare frames pre-decode hote hain aur 60fps sub-frame blending se makkhan smooth chalta hai.
 import { useEffect, useRef, useState } from 'react'
 import { reportError, startSpan, trackEvent } from '../../utils/telemetry'
 
@@ -7,17 +7,21 @@ function buildFrameUrl(basePath, index) {
 }
 
 // Chandransh : Canvas par CSS object-fit: cover ki tarah image scale aur center karte hain.
-function drawCover(ctx, img, cw, ch) {
+function drawCover(ctx, img, cw, ch, alpha = 1) {
   const iw = img.width || img.naturalWidth
   const ih = img.height || img.naturalHeight
   if (!iw || !ih || !cw || !ch) return
   const scale = Math.max(cw / iw, ch / ih)
   const dw = iw * scale
   const dh = ih * scale
+  ctx.globalAlpha = alpha
   ctx.drawImage(img, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh)
 }
 
-async function decodeBlob(blob) {
+async function fetchAndDecode(url) {
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`Frame ${res.status}: ${url}`)
+  const blob = await res.blob()
   if (typeof createImageBitmap === 'function') {
     return createImageBitmap(blob)
   }
@@ -30,27 +34,23 @@ async function decodeBlob(blob) {
     }
     img.onerror = () => {
       URL.revokeObjectURL(objUrl)
-      reject(new Error('Image decode failed'))
+      reject(new Error(`Decode failed: ${url}`))
     }
     img.src = objUrl
   })
 }
-
-const KEYFRAME_STRIDE = 16
-const WINDOW_RADIUS = 14
-const EVICT_RADIUS = 30
 
 export default function FrameSequenceCanvas({
   name = 'sequence',
   basePath,
   frameCount,
   poster,
-  mode = 'scroll', // 'scroll' | 'time' | 'pingpong'
+  mode = 'scroll', // 'scroll' | 'time'
   progress, // Framer MotionValue (0..1)
   duration = 4.0,
   clock, // { start: number | null }
-  idleAmplitude = 8, // Chandransh : User ruk jaaye toh to-and-fro kitne frames breathe karein.
-  idlePeriod = 3.2, // seconds per full to-and-fro cycle
+  idleAmplitude = 6,
+  idlePeriod = 3.2,
   onStart,
   onReady,
   onError,
@@ -58,78 +58,58 @@ export default function FrameSequenceCanvas({
 }) {
   const wrapRef = useRef(null)
   const canvasRef = useRef(null)
-  const blobsRef = useRef(new Array(frameCount).fill(null))
   const bitmapsRef = useRef(new Array(frameCount).fill(null))
-  const decodingRef = useRef(new Set())
   const [posterFailed, setPosterFailed] = useState(false)
   const [firstReady, setFirstReady] = useState(false)
 
-  // Chandransh : Frame 0 + keyframes pehle fetch karte hain, phir baaki frames background mein laate hain.
+  // Chandransh : Frame 0 turant, phir keyframe stride, phir saare baaki frames memory mein pre-decode karte hain (zero eviction).
   useEffect(() => {
     let cancelled = false
-    const blobs = new Array(frameCount).fill(null)
     const bitmaps = new Array(frameCount).fill(null)
-    blobsRef.current = blobs
     bitmapsRef.current = bitmaps
-    decodingRef.current.clear()
 
     const sp = startSpan({
       step: `frames:load:${name}`,
       file: 'src/components/shared/FrameSequenceCanvas.jsx',
-      fn: 'loadFrames',
+      fn: 'loadAllFrames',
       line: 72,
       inputs: { basePath, frameCount, mode },
     })
     sp.touch('http', basePath, 'read', { frameCount })
 
-    async function fetchOne(idx) {
-      if (cancelled || blobs[idx]) return blobs[idx]
-      const res = await fetch(buildFrameUrl(basePath, idx))
-      if (!res.ok) throw new Error(`Frame ${res.status}: ${idx}`)
-      const blob = await res.blob()
-      if (!cancelled) blobs[idx] = blob
-      return blob
+    async function loadIdx(idx) {
+      if (cancelled || bitmaps[idx]) return
+      const bmp = await fetchAndDecode(buildFrameUrl(basePath, idx))
+      if (cancelled) {
+        bmp?.close?.()
+      } else {
+        bitmaps[idx] = bmp
+      }
     }
 
     async function run() {
       try {
-        const b0 = await fetchOne(0)
-        if (cancelled || !b0) return
-        bitmaps[0] = await decodeBlob(b0)
-        if (cancelled) {
-          bitmaps[0]?.close?.()
-          return
-        }
+        await loadIdx(0)
+        if (cancelled) return
         setFirstReady(true)
         onReady?.()
 
-        // Chandransh : Pehle har 16th keyframe decode karke rakhte hain taaki fast scroll mein blank na aaye.
+        // Chandransh : Pehle har 8th frame laate hain taaki scroll karte hi har jagah smooth preview mile, phir baaki sab.
         const order = []
-        for (let i = KEYFRAME_STRIDE; i < frameCount; i += KEYFRAME_STRIDE) order.push(i)
+        for (let i = 8; i < frameCount; i += 8) order.push(i)
         for (let i = 1; i < frameCount; i++) {
-          if (i % KEYFRAME_STRIDE !== 0) order.push(i)
+          if (i % 8 !== 0) order.push(i)
         }
 
-        const batchSize = 8
+        const batchSize = 6
         for (let i = 0; i < order.length; i += batchSize) {
           if (cancelled) break
           const chunk = order.slice(i, i + batchSize)
-          await Promise.all(
-            chunk.map(async (idx) => {
-              try {
-                const blob = await fetchOne(idx)
-                if (!cancelled && blob && idx % KEYFRAME_STRIDE === 0 && !bitmaps[idx]) {
-                  bitmaps[idx] = await decodeBlob(blob)
-                }
-              } catch {
-                // Chandransh : Ek frame miss ho toh baaki sequence chalta rahega.
-              }
-            }),
-          )
+          await Promise.all(chunk.map((idx) => loadIdx(idx).catch(() => null)))
         }
 
         if (!cancelled) {
-          const loaded = blobs.filter(Boolean).length
+          const loaded = bitmaps.filter(Boolean).length
           sp.end('ok', { loaded, frameCount })
           trackEvent('frames_sequence_loaded', { name, loaded, frameCount }, sp.traceId)
         }
@@ -151,7 +131,7 @@ export default function FrameSequenceCanvas({
     }
   }, [basePath, frameCount, mode, name, onError, onReady])
 
-  // Chandransh : Bidirectional scroll-scrubbing aur sliding-window bitmap decode loop.
+  // Chandransh : 60fps sub-frame crossfade aur dt-normalized scroll smoothing loop.
   useEffect(() => {
     const wrap = wrapRef.current
     const canvas = canvasRef.current
@@ -159,14 +139,13 @@ export default function FrameSequenceCanvas({
     const ctx = canvas.getContext('2d', { alpha: false })
     if (!ctx) return
 
-    let cancelled = false
     let cw = 0
     let ch = 0
     let inView = true
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25)
       cw = Math.max(1, Math.round(rect.width * dpr))
       ch = Math.max(1, Math.round(rect.height * dpr))
       if (canvas.width !== cw || canvas.height !== ch) {
@@ -182,45 +161,9 @@ export default function FrameSequenceCanvas({
       (entries) => {
         inView = entries[0]?.isIntersecting ?? true
       },
-      { rootMargin: '200px 0px' },
+      { rootMargin: '250px 0px' },
     )
     io.observe(wrap)
-
-    const ensureDecoded = (idx) => {
-      if (idx < 0 || idx >= frameCount) return
-      const bitmaps = bitmapsRef.current
-      const blob = blobsRef.current[idx]
-      if (!blob || bitmaps[idx] || decodingRef.current.has(idx)) return
-      decodingRef.current.add(idx)
-      decodeBlob(blob)
-        .then((bmp) => {
-          decodingRef.current.delete(idx)
-          if (cancelled) {
-            bmp?.close?.()
-          } else {
-            bitmaps[idx] = bmp
-          }
-        })
-        .catch(() => {
-          decodingRef.current.delete(idx)
-        })
-    }
-
-    const maintainWindow = (centerIdx) => {
-      const bitmaps = bitmapsRef.current
-      // Chandransh : Current frame ke aas-paas ke frames decode karo aur door ke bitmaps close karke RAM bachao.
-      for (let d = 0; d <= WINDOW_RADIUS; d++) {
-        ensureDecoded(centerIdx + d)
-        if (d > 0) ensureDecoded(centerIdx - d)
-      }
-      for (let i = 0; i < frameCount; i++) {
-        if (i % KEYFRAME_STRIDE === 0) continue
-        if (Math.abs(i - centerIdx) > EVICT_RADIUS && bitmaps[i]) {
-          bitmaps[i]?.close?.()
-          bitmaps[i] = null
-        }
-      }
-    }
 
     const findNearest = (targetIdx) => {
       const bitmaps = bitmapsRef.current
@@ -237,18 +180,20 @@ export default function FrameSequenceCanvas({
     }
 
     let currentPos = 0
-    let lastDrawnIdx = -1
-    let lastWindowCenter = -999
+    let lastDrawnPos = -1
+    let lastTime = performance.now()
     let lastRatio = progress?.get?.() ?? 0
-    let lastScrollTime = performance.now()
+    let lastScrollTime = lastTime
     let idleBlend = 0
     let started = false
     let raf = 0
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false
 
-    const loop = () => {
+    const loop = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
+      lastTime = now
+
       if (inView && !document.hidden) {
-        const now = performance.now()
         if (mode === 'time') {
           if (clock && clock.start == null && firstReady) {
             clock.start = now
@@ -260,27 +205,22 @@ export default function FrameSequenceCanvas({
           const elapsed = clock?.start != null ? (now - clock.start) / 1000 : 0
           const ratio = Math.min(1, Math.max(0, elapsed / duration))
           currentPos = ratio * (frameCount - 1)
-        } else if (mode === 'pingpong') {
-          // Chandransh : Hero courtyard jaise ambient scenes lagatar aage-peeche (0 -> N-1 -> 0) smoothly chalte hain.
-          const cycle = (now / 1000) / Math.max(1, duration)
-          const ping = 0.5 - 0.5 * Math.cos(cycle * Math.PI)
-          currentPos = reduceMotion ? 0 : ping * (frameCount - 1)
         } else {
           const ratio = Math.min(1, Math.max(0, progress?.get?.() ?? 0))
-          if (Math.abs(ratio - lastRatio) > 0.0004) {
+          if (Math.abs(ratio - lastRatio) > 0.0003) {
             lastRatio = ratio
             lastScrollTime = now
           }
 
           const baseIdx = ratio * (frameCount - 1)
           const idleMs = now - lastScrollTime
-          const canIdle = !reduceMotion && idleAmplitude > 0 && idleMs > 450
-          idleBlend += ((canIdle ? 1 : 0) - idleBlend) * 0.06
+          const canIdle = !reduceMotion && idleAmplitude > 0 && idleMs > 500
+          const blendAlpha = 1 - Math.exp(-4 * dt)
+          idleBlend += ((canIdle ? 1 : 0) - idleBlend) * blendAlpha
 
           let offset = 0
-          if (idleBlend > 0.01) {
-            const phase = ((idleMs - 450) / 1000) * ((Math.PI * 2) / idlePeriod)
-            // Chandransh : Edges par bhi smooth to-and-fro dikhe isliye 0..1 wave use karte hain jab boundary paas ho.
+          if (idleBlend > 0.005) {
+            const phase = ((idleMs - 500) / 1000) * ((Math.PI * 2) / idlePeriod)
             if (baseIdx < idleAmplitude) {
               offset = (0.5 - 0.5 * Math.cos(phase)) * idleAmplitude * idleBlend
             } else if (baseIdx > frameCount - 1 - idleAmplitude) {
@@ -291,19 +231,27 @@ export default function FrameSequenceCanvas({
           }
 
           const targetIdx = Math.min(frameCount - 1, Math.max(0, baseIdx + offset))
-          currentPos += (targetIdx - currentPos) * 0.25
-          if (Math.abs(targetIdx - currentPos) < 0.04) currentPos = targetIdx
+          // Chandransh : Frame-rate independent smooth damping taaki 60Hz/120Hz har screen par natural lage.
+          const smooth = 1 - Math.exp(-12 * dt)
+          currentPos += (targetIdx - currentPos) * smooth
+          if (Math.abs(targetIdx - currentPos) < 0.01) currentPos = targetIdx
         }
 
-        const desiredIdx = Math.min(frameCount - 1, Math.max(0, Math.round(currentPos)))
-        if (Math.abs(desiredIdx - lastWindowCenter) >= 4) {
-          lastWindowCenter = desiredIdx
-          maintainWindow(desiredIdx)
-        }
-        const found = findNearest(desiredIdx)
-        if (found && (found.idx !== lastDrawnIdx || lastDrawnIdx === -1)) {
-          drawCover(ctx, found.img, cw, ch)
-          lastDrawnIdx = found.idx
+        if (Math.abs(currentPos - lastDrawnPos) > 0.015 || lastDrawnPos === -1) {
+          const i0 = Math.min(frameCount - 1, Math.max(0, Math.floor(currentPos)))
+          const i1 = Math.min(frameCount - 1, i0 + 1)
+          const frac = currentPos - i0
+          const f0 = findNearest(i0)
+          const f1 = i1 !== i0 ? findNearest(i1) : null
+
+          if (f0) {
+            drawCover(ctx, f0.img, cw, ch, 1)
+            if (f1 && f1.idx !== f0.idx && frac > 0.02 && frac < 0.98) {
+              drawCover(ctx, f1.img, cw, ch, frac)
+            }
+            ctx.globalAlpha = 1
+            lastDrawnPos = currentPos
+          }
         }
       }
       raf = requestAnimationFrame(loop)
@@ -311,7 +259,6 @@ export default function FrameSequenceCanvas({
 
     raf = requestAnimationFrame(loop)
     return () => {
-      cancelled = true
       cancelAnimationFrame(raf)
       ro.disconnect()
       io.disconnect()
