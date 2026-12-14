@@ -201,6 +201,8 @@ export function ArchNiche({ w = 200, h = 260, cusps = 9, rim = 12, lit = 0.12, c
   const k = Math.min(1, lit * 3.5)
   const mix = (d, l) => Math.round(d + (l - d) * k)
   const glow = `rgb(${mix(26, 160)},${mix(18, 120)},${mix(12, 80)})`
+  // Outlines leave the base open, so the niche can continue into a plinth or jambs.
+  const open = (d) => d.replace(/\s*Z\s*$/, '')
   return (
     <div className={`relative ${className}`} style={{ aspectRatio: `${w} / ${h}` }}>
       <svg viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 h-full w-full" aria-hidden>
@@ -217,10 +219,10 @@ export function ArchNiche({ w = 200, h = 260, cusps = 9, rim = 12, lit = 0.12, c
           </radialGradient>
         </defs>
         <path d={outer} fill={`url(#${uid}-stone)`} />
-        <path d={outer} fill="none" stroke="rgba(255,228,186,.14)" />
+        <path d={open(outer)} fill="none" stroke="rgba(255,228,186,.14)" />
         <path d={inner} transform={`translate(${rim} ${rim})`} fill={`url(#${uid}-recess)`} />
-        <path d={inner} transform={`translate(${rim} ${rim})`} fill="none" stroke="rgba(0,0,0,.6)" strokeWidth="2" />
-        <path d={line} transform={`translate(${rim + 6} ${rim + 6})`} fill="none" stroke="rgba(176,141,79,.3)" strokeWidth="0.8" />
+        <path d={open(inner)} transform={`translate(${rim} ${rim})`} fill="none" stroke="rgba(0,0,0,.6)" strokeWidth="2" />
+        <path d={open(line)} transform={`translate(${rim + 6} ${rim + 6})`} fill="none" stroke="rgba(176,141,79,.3)" strokeWidth="0.8" />
       </svg>
       <div className={`absolute ${innerClassName}`} style={{ inset: `${(rim / h) * 100}% ${(rim / w) * 100}% 0` }}>
         {children}
