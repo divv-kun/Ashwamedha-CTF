@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { MotionConfig } from 'framer-motion'
 import { newTrace, startSpan, trackEvent } from './utils/telemetry'
 import { SoundProvider } from './audio/SoundContext'
@@ -58,6 +58,7 @@ function shouldPlayIntro() {
 
 export default function App() {
   const [intro, setIntro] = useState(shouldPlayIntro)
+  const directEntry = useRef(!intro)
 
   const done = useCallback(() => {
     const traceId = newTrace('app:intro_done')
@@ -74,12 +75,36 @@ export default function App() {
     trackEvent('intro_completed', {}, traceId)
   }, [])
 
-  // Palace ambience follows the mute toggle once the intro is over.
   useEffect(() => {
     if (intro) return
-    const apply = (muted) => (muted ? sound.stopAmbient() : sound.startAmbient())
-    apply(sound.muted)
-    return sound.subscribe(apply)
+    sound.stopIntro()
+
+    // A direct visit has no intro gesture. Never override a silent intro or mute.
+    const enable = (event) => {
+      if (!event.isTrusted || event.defaultPrevented || event.repeat) return
+      if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return
+      if (event.target.closest?.('button[aria-pressed], input, textarea, select, [contenteditable]')) return
+      sound.setMuted(false)
+    }
+    const removeGesture = () => {
+      window.removeEventListener('click', enable)
+      window.removeEventListener('keydown', enable)
+    }
+    const apply = (muted) => {
+      removeGesture()
+      if (muted) sound.stopAmbient()
+      else sound.startAmbient()
+    }
+    const unsubscribe = sound.subscribe(apply)
+    if (directEntry.current && sound.muted) {
+      window.addEventListener('click', enable)
+      window.addEventListener('keydown', enable)
+    } else apply(sound.muted)
+    return () => {
+      removeGesture()
+      unsubscribe()
+      sound.stopAmbient()
+    }
   }, [intro])
 
   return (

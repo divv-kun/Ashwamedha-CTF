@@ -1,17 +1,11 @@
-/**
- * Procedural sound design (Web Audio API). No audio files and no autoplay:
- * the AudioContext is created only from a user gesture via `unlock()`.
- *
- * Sounds: wind, deep drone, temple bells, gallop, chariot rumble,
- * wooden-gate groan, cinematic boom, whooshes, UI ticks, ambient bed.
- * To swap in recorded audio later, replace the body of any method.
- */
-
+// Intro and interface cues use Web Audio. The homepage streams one local MP3
+// through the same master gain so the existing mute control covers both.
 class SoundEngine {
   ctx = null
   master = null
   muted = true
-  ambient = null
+  homepage = null
+  introFadeEnd = 0
   listeners = new Set()
 
   _bus = null
@@ -39,7 +33,7 @@ class SoundEngine {
       this.master.connect(comp).connect(this.ctx.destination)
       this._noise = this._makeNoise()
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume()
+    if (['suspended', 'interrupted'].includes(this.ctx.state)) this.ctx.resume().catch(() => {})
     return true
   }
 
@@ -273,15 +267,16 @@ class SoundEngine {
     }
   }
 
-  /** Fade out whatever is left of the intro score (used by Skip). */
+  /** End the intro on the audio clock, including when Skip is pressed. */
   stopIntro() {
-    if (!this.ctx || !this.introBus) return
-    const g = this.introBus.gain
-    g.cancelScheduledValues(this.ctx.currentTime)
-    g.setTargetAtTime(0.0001, this.ctx.currentTime, 0.12)
     const bus = this.introBus
+    if (!bus) return
     this.introBus = null
-    setTimeout(() => bus.disconnect(), 1200)
+    const now = this.ctx.currentTime
+    this.introFadeEnd = now + 0.55
+    bus.gain.setValueAtTime(bus.gain.value, now)
+    bus.gain.linearRampToValueAtTime(0, this.introFadeEnd)
+    setTimeout(() => bus.disconnect(), 650)
   }
 
   /** Shorter score for the 2D (lite) intro. */
@@ -318,46 +313,69 @@ class SoundEngine {
     this.boom(t + 9.5, 0.6)
   }
 
-  /** Soft looping ambience for the palace (wind + low drone). */
   startAmbient() {
-    if (!this.ctx || this.ambient) return
-    const c = this.ctx
-    const g = c.createGain()
-    g.gain.value = 0.0001
-    g.gain.setTargetAtTime(0.5, c.currentTime, 2)
-    g.connect(this.out)
-    const n = this._noiseSrc()
-    const bp = c.createBiquadFilter()
-    bp.type = 'bandpass'
-    bp.frequency.value = 420
-    bp.Q.value = 0.6
-    const ng = c.createGain()
-    ng.gain.value = 0.08
-    n.connect(bp).connect(ng).connect(g)
-    n.start()
-    const lp = c.createBiquadFilter()
-    lp.type = 'lowpass'
-    lp.frequency.value = 220
-    const og = c.createGain()
-    og.gain.value = 0.05
-    lp.connect(og).connect(g)
-    const oscs = [55, 82.41].map((f) => {
-      const o = c.createOscillator()
-      o.type = 'sawtooth'
-      o.frequency.value = f
-      o.connect(lp)
-      o.start()
-      return o
+    if (!this.ctx || this.muted) return
+    if (!this.homepage) {
+      const audio = new Audio('/music/homepage.mp3')
+      audio.loop = true
+      const volume = this.ctx.createGain()
+      volume.gain.value = 0
+      this.ctx.createMediaElementSource(audio).connect(volume).connect(this.master)
+      this.homepage = { audio, volume }
+    }
+
+    const track = this.homepage
+    if (track.active) return
+    track.active = true
+    clearTimeout(track.pauseTimer)
+    const attempt = track.audio.play()
+    track.attempt = attempt
+    attempt.then(() => {
+      if (track.attempt !== attempt) return
+      const now = this.ctx.currentTime
+      const start = Math.max(now, this.introFadeEnd)
+      const gain = track.volume.gain
+      const current = gain.value
+      gain.cancelScheduledValues(now)
+      gain.setValueAtTime(current, start)
+      gain.linearRampToValueAtTime(0.18, start + 3)
+    }).catch((error) => {
+      if (track.attempt !== attempt) return
+      track.active = false
+      if (error.name !== 'NotAllowedError') {
+        this.setMuted(true)
+        return
+      }
+      // Some mobile browsers require play() itself inside a gesture.
+      const retry = () => {
+        track.cancelRetry()
+        this.unlock()
+        this.startAmbient()
+      }
+      track.cancelRetry = () => {
+        window.removeEventListener('click', retry)
+        window.removeEventListener('keydown', retry)
+        track.cancelRetry = null
+      }
+      window.addEventListener('click', retry)
+      window.addEventListener('keydown', retry)
     })
-    this.ambient = { g, stop: () => [n, ...oscs].forEach((s) => s.stop()) }
   }
 
   stopAmbient() {
-    if (!this.ambient) return
-    const { g, stop } = this.ambient
-    g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.4)
-    setTimeout(stop, 1500)
-    this.ambient = null
+    const track = this.homepage
+    if (!track) return
+    track.cancelRetry?.()
+    track.active = false
+    track.attempt = null
+    const now = this.ctx.currentTime
+    const gain = track.volume.gain
+    const current = gain.value
+    gain.cancelScheduledValues(now)
+    gain.setValueAtTime(current, now)
+    gain.linearRampToValueAtTime(0, now + 0.18)
+    clearTimeout(track.pauseTimer)
+    track.pauseTimer = setTimeout(() => track.audio.pause(), 220)
   }
 
   tick() {
