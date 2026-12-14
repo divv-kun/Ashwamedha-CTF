@@ -1,0 +1,106 @@
+.royal-gallery {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-auto-rows:1fr;
+  gap:1.6rem 2px;
+  padding-block: .6rem 1.2rem;
+  border-top: 7px double #b88252;
+}
+.royal-gallery li {
+  display:flex;
+  position:relative;
+  background:#2a1014;
+}
+.royal-gallery li::after {
+  content:'';
+  position:absolute;
+  inset:100% -1px auto;
+  height:1.12rem;
+  background:linear-gradient(#e6b576,#955438 20%,#522918 24%,#c78b57 31%,#684022 55%,#25140e 65%,#130d0a);
+}
+.royal-gate {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  color:#dcb374;
+  text-align:center;
+  overflow:hidden;
+  isolation:isolate;
+  outline-offset:4px;
+}
+.royal-gate:focus-visible {outline:2px solid #ffdd93;z-index:2}
+.gate-recess {
+  position:relative;
+  display:flex;
+  flex:1;
+  width:100%;
+  flex-direction:column;
+  align-items:center;
+  padding:0 12% .9rem;
+  background:linear-gradient(#2a1014,transparent 30%),radial-gradient(ellipse at center,#46211b,#160c0a 85%);
+}
+.gate-recess::before,.gate-recess::after {
+  content:'';
+  position:absolute;
+  inset:0 auto 0 0;
+  width:10%;
+  background:linear-gradient(#ebab73,#663519 4%,transparent 5% 85%,#492418 86%,#bc7f52 89%,#683620 91%,#e1a66b 94%,#74432d),
+    linear-gradient(90deg,#59321e,#cc8e5f 23%,#723c29 35%,#b5774f 48%,#492516 76%,#ba784a 90%,#582817);
+}
+.gate-recess::after {left:auto;right:0}
+.gate-number {
+  position:relative;
+  margin-top:-1.25em;
+  letter-spacing:.14em;
+  font-size:.86rem;
+  color:#e7bd7f;
+}
+.gate-seal {
+  width:clamp(3.6rem,7vw,6rem);
+  margin:.4rem auto;
+}
+.gate-name {
+  font-size:clamp(.95rem,1.4vw,1.16rem);
+  line-height:1.2;
+  margin-block:auto;
+  text-wrap:balance;
+  color:#edd3ab;
+}
+.gate-plaque {
+  display:grid;
+  align-content:center;
+  padding:.65rem .45rem;
+  min-height:5rem;
+  width:100%;
+  border-block:4px double #c28c52;
+  background:#421820;
+  color:#f7deae;
+  font-size:clamp(.8rem,1.12vw,1rem);
+  line-height:1.25;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+.royal-gate::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(106deg,transparent 36%,#ffe8b034,transparent 62%);
+  transform:translateX(-100%);
+  pointer-events:none;
+}
+.royal-gate:is(:hover,:focus-visible,[aria-expanded=true]) .gate-seal {color:#ffdf98}
+.royal-gate[aria-expanded=true] .gate-plaque {background:#712633}
+@media (prefers-reduced-motion:no-preference) {
+  .gate-seal {transition:color .4s,transform .45s}
+  .royal-gate:is(:hover,:focus-visible,[aria-expanded=true]) .gate-seal {transform:translateY(-3px)}
+  .royal-gate:is(:hover,:focus-visible)::after {transform:translateX(100%);transition:transform .85s}
+}
+@media(min-width:800px){
+  .royal-gallery {grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(min-width:520px) and (max-width:799px) {
+  .royal-gallery {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .royal-gallery li {grid-column:span 2}
+  .royal-gallery li:nth-child(7),.royal-gallery li:nth-child(9) {grid-column:2/span 2}
+}
