@@ -1,9 +1,29 @@
-# ASHWAMEDHA CTF (`अश्वमेध`)
+# ASHWAMEDHA CTF (`अश्वमेध`) — `optimisedapproch`
 
 > **Status:** Under Development & Review  
 > **Live Preview (Progress of Work — Optimised):** https://codesceretctf-dh.vercel.app
 
 Official event website for **Ashwamedha CTF — The Cybersecurity CTF Experience**, a national-level Capture The Flag competition organised by **National Forensic Sciences University (NFSU), Dharwad Campus, Karnataka**.
+
+---
+
+## Why `optimisedapproch` Exists (`optimisedapproch` vs `main`)
+
+`main` runs three real-time **Three.js / WebGL** scenes (`JourneyScene`, `PalaceCourtyard`, `DiyaPathway`). **`optimisedapproch`** replaces heavy runtime 3D rendering with **pre-rendered, watermark-cropped WebP frame sequences and a hardware-decoded video loop**, cutting bundle size, eliminating WebGL/GPU startup stalls, and adding bidirectional scroll control.
+
+| Area | `main` (Three.js / WebGL) | `optimisedapproch` (Frame Sequences + Video) |
+|---|---|---|
+| **3D / Runtime Dependencies** | `three`, `@react-three/fiber`, `@react-three/drei` | **Removed** (`64` packages removed; zero WebGL dependency) |
+| **Bundle Footprint (`vite build`)** | `1,141` modules (~`1.1 MB+` extra 3D/R3F chunks) | **`572` modules** (`195.20 kB` gzip JS total) |
+| **Startup & GPU Load** | Synchronous procedural `CanvasTexture` + shader compilation | **Instant paint** with poster + pre-decoded `ImageBitmap`s |
+| **Intro Experience** | Auto-timed 3D playback | **Scroll-scrubbed forward & backward** (`96` WebP frames, `360svh` track) |
+| **Hero Courtyard** | Live WebGL canvas + per-frame CPU banner normals | **Hardware-decoded `hero-courtyard.mp4` (`2.88 MB`)** seamless 20s ping-pong loop (`0%` JS decode CPU) |
+| **Trials (5 Sacred Diyas)** | Scroll-driven WebGL corridor | **Scroll-scrubbed `96` WebP frames** with `60fps` sub-frame cross-blending |
+| **Idle Motion** | Continuous WebGL render loop | **Smart to-and-fro idle breathing** when scroll pauses (`prefers-reduced-motion` aware) |
+| **Intro Caching** | `sessionStorage` (resets every new tab) | **Persistent `localStorage`** across visits/normal reloads; replays on **force refresh** (`Ctrl+Shift+R`), **Replay**, or `?intro` |
+| **Visual Polish** | Procedural 3D geometry | **Photorealistic architectural renders**, watermark-cropped (`89%`), hidden intro scrollbar |
+
+*(Both branches share the same security hardening, CSP headers, step-by-step observability/Web Vitals tracing, CTFd v3.8.9 client readiness, and responsive/accessibility fixes.)*
 
 ---
 
@@ -22,7 +42,7 @@ Official event website for **Ashwamedha CTF — The Cybersecurity CTF Experience
 ### Competition Stages & Dates
 
 1. **Stage I — Online Qualifier (*The Trial of Entry*):** **14 February 2027** (Online; open to all registered teams; top **25 teams** advance).
-2. **Stage II — Onsite Grand Finals (*The Royal Arena*):** **14 March 2027** (Onsite at **NFSU Dharwad**; top 25 teams contest the crown).
+2. **Stage II — Onsite Grand Finals (*The Royal Arena*):** **14 March 2027** (Onsite at **NFSU Dharwad**; top 25 teams contest the crown).  
 *(Start times and format details are currently To Be Announced.)*
 
 ---
@@ -62,16 +82,6 @@ Official event website for **Ashwamedha CTF — The Cybersecurity CTF Experience
 - Flag sharing is strictly prohibited.
 - Every team must submit a writeup (separate ₹10,000 prize for Best Writeup).
 - Top 25 teams from the Online Qualifier qualify for the Onsite Grand Finals at NFSU Dharwad.
-
----
-
-## Technical Architecture (`optimisedapproch`)
-
-- **Stack:** React 19, Vite 8, Tailwind CSS v4, Framer Motion, Anime.js
-- **Scroll-Scrubbed Cinematics:** Watermark-cropped WebP frame sequences (`src/components/shared/FrameSequenceCanvas.jsx`) with pre-decoded frames and 60fps sub-frame blending for the Intro (`96` frames) and Trials (`96` frames), plus a seamless hardware-decoded MP4 loop (`public/hero-courtyard.mp4`) for the Hero courtyard.
-- **Smart Intro Caching:** Plays on first visit, caches completion in `localStorage`, and replays on force refresh (`Ctrl+Shift+R` / `Cmd+Shift+R`), **Replay the journey**, or `?intro`.
-- **Observability & CTFd Readiness:** Step-by-step tracing + Core Web Vitals + global error hooks (`src/utils/telemetry.js`), plus CTFd v3.8.9 API client & offline fallback (`src/config/ctfdConfig.js`, `src/utils/ctfdClient.js`).
-- **Security & Accessibility:** CSP & security headers (`vercel.json`, `public/_headers`), URL scheme allowlisting, focus-trapped navigation modal, and `prefers-reduced-motion` support.
 
 ---
 
