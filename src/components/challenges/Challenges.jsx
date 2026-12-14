@@ -3,8 +3,8 @@
  * carved archways of the palace. Hovering re-inscribes the emblem (anime.js) and briefly
  * "decrypts" the chamber name; selecting opens the chamber's account.
  */
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
 import { animate, stagger, svg } from 'animejs'
 import { X } from '../shared/CraftIcons'
 import SectionHeading from '../shared/SectionHeading'
@@ -205,42 +205,52 @@ function Chamber({ c, index, selected, onSelect }) {
   )
 }
 
+function Account({ domains, onClose }) {
+  const ref = useRef(null)
+  const first = domains[0]?.id
+  useEffect(() => {
+    if (!first) return
+    const el = ref.current
+    el.focus({ preventScroll: true })
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView({ block: 'nearest', behavior: reduce ? 'instant' : 'smooth' })
+  }, [first])
+  return (
+    <div id="chamber-detail" aria-live="polite" className="scroll-mt-24 focus:outline-none"
+      tabIndex={-1} ref={ref} onKeyDown={(event) => { if (event.key === 'Escape') onClose() }}>
+      {first && (
+        <motion.div key={first} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.32 }} className="stone-frame mt-5">
+          <div className="vellum relative grid gap-7 px-7 pt-12 pb-9 sm:px-12 sm:py-12 md:grid-flow-col md:auto-cols-fr">
+            {domains.map(domain => (
+              <article key={domain.id} className="relative z-[1] min-w-0">
+                <ChamberEmblem kind={domain.emblem} className="float-left mr-4 mb-2 size-14 text-[#7a2620]" />
+                <p className="font-serif text-lg text-[#752b22] italic">{domain.chamber}</p>
+                <h3 className="font-display text-xl tracking-wide [overflow-wrap:anywhere]">{domain.title}</h3>
+                <p className="clear-both pt-4 font-serif text-xl italic">{domain.summary}</p>
+                <p className="mt-3 max-w-3xl font-sans text-[15px] leading-relaxed">{domain.detail}</p>
+              </article>
+            ))}
+            <button onClick={onClose} aria-label="Close chamber"
+              className="absolute top-1 right-1 z-[2] grid size-11 place-items-center text-[#6b1b20]">
+              <X size={20} />
+            </button>
+          </div>
+        </motion.div>
+      )}
+    </div>
+  )
+}
+
 export default function Challenges() {
   const [sel, setSel] = useState(null)
-  const [notch, setNotch] = useState(null)
   const wrap = useRef(null)
-  const panel = useRef(null)
   const c = challengeConfig.find((x) => x.id === sel)
-
-  // Point the panel's brass notch at the chamber it describes.
-  useLayoutEffect(() => {
+  function close() {
     if (!sel) return
-    const place = () => {
-      const btn = wrap.current?.querySelector(`[data-chamber="${sel}"]`)
-      if (!btn) return
-      const a = btn.getBoundingClientRect()
-      const b = panel.current.getBoundingClientRect()
-      setNotch(a.left + a.width / 2 - b.left)
-    }
-    place()
-    window.addEventListener('resize', place)
-    return () => window.removeEventListener('resize', place)
-  }, [sel])
-
-  // Bring the account into view if the chamber was chosen far above it.
-  useEffect(() => {
-    if (!sel) return
-    const t = setTimeout(() => {
-      const el = panel.current
-      if (!el) return
-      const r = el.getBoundingClientRect()
-      if (r.bottom > innerHeight || r.top < 0) {
-        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' })
-      }
-    }, 450)
-    return () => clearTimeout(t)
-  }, [sel])
+    setSel(null)
+    wrap.current.querySelector(`[data-chamber="${sel}"]`)?.focus()
+  }
 
   return (
     <section id="challenges" aria-labelledby="challenges-title" className="env-hall relative overflow-hidden py-24 sm:py-32">
@@ -261,55 +271,7 @@ export default function Challenges() {
         {/* the floor the chambers stand on */}
         <div className="mt-1 h-2 bg-linear-to-b from-[#3a2c20] to-[#1f160f] shadow-[0_14px_24px_-12px_rgba(0,0,0,.9)]" aria-hidden />
 
-        <div id="chamber-detail" aria-live="polite" ref={panel}>
-          <AnimatePresence mode="wait">
-            {c && (
-              <motion.div
-                key={c.id}
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className="overflow-hidden"
-              >
-                <div className="relative pt-5">
-                  {/* brass notch pointing up at the chosen chamber */}
-                  {notch !== null && (
-                    <span
-                      className="absolute top-0 h-5 w-px -translate-x-1/2 bg-linear-to-b from-transparent to-brass-light transition-[left] duration-500"
-                      style={{ left: notch }}
-                      aria-hidden
-                    >
-                      <span className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border border-brass-light bg-[#2a1f16]" />
-                    </span>
-                  )}
-                  <div className="stone-frame">
-                    <div className="manuscript relative grid gap-6 p-7 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-10 sm:p-10">
-                      <div className="alcove mx-auto w-28 sm:w-36">
-                        <div className="alcove-recess grid aspect-[3/4] place-items-center pt-6">
-                          <ChamberEmblem kind={c.emblem} className="h-16 w-16 text-gold-warm drop-shadow-[0_0_12px_rgba(240,190,110,.35)] sm:h-20 sm:w-20" />
-                        </div>
-                      </div>
-                      <div>
-                        <p className="font-serif text-xl text-gold-warm italic">{c.chamber}</p>
-                        <h3 className="type-heading mt-1 text-[clamp(1.4rem,1.25rem+0.7vw,1.75rem)] tracking-[0.14em] uppercase">{c.title}</h3>
-                        <p className="mt-3 font-serif text-lg text-sand italic">{c.summary}</p>
-                        <p className="mt-3 max-w-3xl font-sans text-[15px] leading-[1.7] text-ivory/85">{c.detail}</p>
-                      </div>
-                      <button
-                        onClick={() => setSel(null)}
-                        aria-label="Close chamber"
-                        className="stone-tile absolute top-4 right-4 grid h-9 w-9 place-items-center rounded-full text-sand hover:text-ivory"
-                      >
-                        <X size={16} />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+        <Account domains={c ? [c] : []} onClose={close} />
       </div>
     </section>
   )
