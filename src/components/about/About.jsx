@@ -149,17 +149,14 @@ function Pin({ className }) {
 
 function Alcove({ k, v, delay }) {
   return (
-    <Reveal delay={delay} className="alcove">
-      <div className="alcove-recess px-6 pt-14 pb-7 text-center">
-        <svg viewBox="0 0 24 14" className="absolute top-[14px] left-1/2 w-6 -translate-x-1/2 text-brass" aria-hidden fill="currentColor">
-          <path d="M12 0 Q16 7 12 14 Q8 7 12 0Z" />
-          <path d="M12 14 Q4 12 0 6 Q8 6 12 14Z M12 14 Q20 12 24 6 Q16 6 12 14Z" opacity="0.7" />
-        </svg>
-        <dt className="type-label text-[clamp(0.78rem,0.75rem+0.12vw,0.84rem)] text-gold-warm">{k}</dt>
-        <dd className="mt-3 font-serif text-[1.08rem] leading-relaxed text-ivory/85">
-          <Pending value={v} />
-        </dd>
-      </div>
+    <Reveal delay={delay} y={8} className="court-niche">
+      <dt className="type-label text-gold-warm">
+        <StoneCrown className="block w-full" />
+        <span className="block px-5">{k}</span>
+      </dt>
+      <dd className="px-6 pt-3 pb-6 font-serif text-[1.08rem] leading-snug text-ivory/90">
+        <Pending value={v} />
+      </dd>
     </Reveal>
   )
 }
@@ -196,7 +193,7 @@ export default function About() {
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading id="about-title" kicker="About Ashwamedha" title="The Call of the Kingdom" />
 
-        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.15fr)_minmax(0,1fr)] lg:gap-8 xl:gap-12">
+        <div className="grid items-start gap-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.15fr)_minmax(0,1fr)] lg:gap-8 xl:gap-12">
           {/* centre: the mounted manuscript */}
           <div className="audience-mount lg:order-2">
             <Reveal y={10}>
@@ -226,12 +223,12 @@ export default function About() {
           </div>
 
           {/* side alcoves */}
-          <dl className="grid gap-6 sm:grid-cols-2 lg:order-1 lg:grid-cols-1 lg:pt-24">
+          <dl className="audience-facts grid gap-7 lg:order-1 lg:grid-cols-1 lg:pt-24">
             {left.map((f, i) => (
               <Alcove key={f.k} k={f.k} v={f.v} delay={i * 0.08} />
             ))}
           </dl>
-          <dl className="grid gap-6 sm:grid-cols-2 lg:order-3 lg:grid-cols-1 lg:pt-24">
+          <dl className="audience-facts grid gap-7 lg:order-3 lg:grid-cols-1 lg:pt-24">
             {right.map((f, i) => (
               <Alcove key={f.k} k={f.k} v={f.v} delay={i * 0.08} />
             ))}
