@@ -1,5 +1,25 @@
 import { useId, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { uiSound } from '../../audio/uiSounds'
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV']
+
+/** The decree's marker: a lotus bud in rubric ink that opens with its section. */
+function LotusBud({ open }) {
+  const side = (dir) => ({
+    transformOrigin: '12px 20px',
+    transform: `rotate(${dir * (open ? 34 : 6)}deg)`,
+    transition: 'transform .55s cubic-bezier(.22,1,.36,1)',
+  })
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 text-[#7a2620]" aria-hidden fill="currentColor" stroke="currentColor" strokeWidth="0.9">
+      <path d="M12 20 Q6.5 15.5 8.4 8.6 Q11.6 13 12 20Z" fillOpacity="0.4" style={side(-1)} />
+      <path d="M12 20 Q17.5 15.5 15.6 8.6 Q12.4 13 12 20Z" fillOpacity="0.4" style={side(1)} />
+      <path d="M12 20 Q8.6 12.5 12 4 Q15.4 12.5 12 20Z" fillOpacity={open ? 0.85 : 0.12} style={{ transition: 'fill-opacity .45s' }} />
+      <path d="M12 20 V23" fill="none" />
+    </svg>
+  )
+}
 
 /**
  * One accordion row, in the material of the room it sits in:
@@ -11,57 +31,58 @@ import { AnimatePresence, motion } from 'framer-motion'
 export function AccordionItem({ title, children, index, defaultOpen = false, variant = 'stone' }) {
   const [open, setOpen] = useState(defaultOpen)
   const id = useId()
-  const btn = { id: `${id}-btn`, 'aria-expanded': open, 'aria-controls': `${id}-panel`, onClick: () => setOpen((o) => !o) }
+  const btn = { id: `${id}-btn`, 'aria-expanded': open, 'aria-controls': `${id}-panel`, onClick: () => {
+      // Manuscripts rustle as they unfold; plain stone rows stay silent.
+      if (variant !== 'stone') uiSound(open ? 'fold' : 'leaf')
+      setOpen(!open)
+    },
+  }
   const region = { id: `${id}-panel`, role: 'region', 'aria-labelledby': `${id}-btn` }
   const ease = [0.22, 1, 0.36, 1]
 
   if (variant === 'vellum')
     return (
-      <div className="border-b border-[rgba(116,38,28,.22)]">
+      <div className={`decree-entry border-b border-[rgba(116,38,28,.22)] ${open ? 'is-open' : ''}`}>
         <h3>
           <button {...btn} className="group flex w-full items-center gap-4 py-4 text-left sm:gap-5">
             {index !== undefined && (
-              <span className="ink-rubric w-8 shrink-0 font-serif text-lg italic [font-variant-numeric:lining-nums]">
-                {String(index + 1).padStart(2, '0')}
+              <span className="decree-numeral ink-rubric font-display" aria-hidden>
+                {ROMAN[index] ?? index + 1}
               </span>
             )}
-            <span className="ink type-heading flex-1 text-[clamp(1.05rem,1rem+0.25vw,1.18rem)] transition-colors group-hover:text-[#7a2620]">
-              {title}
+            <span className="relative flex-1">
+              <span className="ink type-heading block text-[clamp(1.05rem,1rem+0.25vw,1.2rem)] transition-colors duration-300 group-hover:text-[#7a2620]">
+                {title}
+              </span>
+              {/* a rubric rule inked under the open section */}
+              <motion.span
+                aria-hidden
+                className="absolute -bottom-1.5 left-0 h-px w-full origin-left bg-[#7a2620]/45"
+                initial={false}
+                animate={{ scaleX: open ? 1 : 0, opacity: open ? 1 : 0 }}
+                transition={{ duration: 0.6, ease }}
+              />
             </span>
-            <motion.svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5 shrink-0 text-[#7a2620]"
-              animate={{ rotate: open ? 180 : 0 }}
-              transition={{ duration: 0.5, ease }}
-              aria-hidden
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.3"
-            >
-              <path d="M12 3 L16 12 L12 21 L8 12 Z" fill={open ? 'currentColor' : 'none'} />
-              <path d="M4 12 H8 M16 12 H20" />
-            </motion.svg>
+            <LotusBud open={open} />
           </button>
         </h3>
         <AnimatePresence initial={false}>
           {open && (
             <motion.div
               {...region}
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
+              initial={{ height: 0 }}
+              animate={{ height: 'auto' }}
+              exit={{ height: 0 }}
               transition={{ duration: 0.5, ease }}
               className="overflow-hidden"
-              style={{ perspective: 900 }}
             >
-              {/* the section unfolds downward from its crease */}
+              {/* the section unrolls from its crease, the ink settling as it does */}
               <motion.div
-                initial={{ rotateX: -65, opacity: 0 }}
-                animate={{ rotateX: 0, opacity: 1 }}
-                exit={{ rotateX: -40, opacity: 0 }}
-                transition={{ duration: 0.6, ease }}
-                style={{ transformOrigin: 'top center' }}
-                className={`ink-soft pb-5 ${index !== undefined ? 'pl-12 sm:pl-13' : ''} font-serif text-[1.12rem] leading-relaxed`}
+                initial={{ clipPath: 'inset(0 0 100% 0)', opacity: 0, y: -6 }}
+                animate={{ clipPath: 'inset(0 0 0% 0)', opacity: 1, y: 0 }}
+                exit={{ clipPath: 'inset(0 0 100% 0)', opacity: 0, y: -4 }}
+                transition={{ duration: 0.55, ease }}
+                className={`ink-soft pt-1 pb-6 ${index !== undefined ? 'pl-12 sm:pl-[3.75rem]' : ''} font-serif text-[1.15rem] leading-relaxed`}
               >
                 {children}
               </motion.div>

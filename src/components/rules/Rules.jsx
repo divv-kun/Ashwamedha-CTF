@@ -11,6 +11,7 @@ import SectionHeading from '../shared/SectionHeading'
 import Reveal from '../shared/Reveal'
 import RoyalButton from '../shared/RoyalButton'
 import WaxSeal from '../shared/WaxSeal'
+import { RubricCorner as Corner } from '../shared/Ornament'
 import { AccordionItem } from '../shared/Accordion'
 import { competitionConfig } from '../../config/competitionConfig'
 import { eventConfig } from '../../config/eventConfig'
@@ -25,20 +26,6 @@ function Roller() {
       </span>
       <span className="h-7 w-5 shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,#f1dca6,#a8864a_55%,#4d3a1c)] shadow-[0_3px_6px_rgba(0,0,0,.6)]" />
     </div>
-  )
-}
-
-/** Rubricated corner ornament: a paisley (buta) in a ruled bracket. */
-function Corner({ className }) {
-  return (
-    <svg viewBox="0 0 64 64" className={`pointer-events-none absolute h-12 w-12 sm:h-16 sm:w-16 ${className}`} aria-hidden fill="none" stroke="#7a2620" strokeOpacity="0.6">
-      <path d="M4 60 V10 Q4 4 10 4 H60" strokeWidth="1" />
-      <path d="M10 60 V16 Q10 10 16 10 H60" strokeWidth="0.6" />
-      <path d="M18 34 Q14 22 24 18 Q34 16 34 26 Q34 32 28 32 Q24 32 24 28" strokeWidth="1" />
-      <path d="M18 34 Q20 42 28 44" strokeWidth="0.8" />
-      <circle cx="28" cy="27" r="1.4" fill="#7a2620" fillOpacity="0.6" stroke="none" />
-      <path d="M40 16 l3 3 l-3 3 l-3 -3 z M16 40 l3 3 l-3 3 l-3 -3 z" fill="#7a2620" fillOpacity="0.45" stroke="none" />
-    </svg>
   )
 }
 
@@ -59,6 +46,7 @@ export default function Rules() {
 
               <div className="relative z-[1]">
                 <p lang="sa" className="ink-rubric text-center font-deva text-xl">॥ राजाज्ञा ॥</p>
+                <p className="type-inscription ink-rubric mt-1 text-center">A royal decree</p>
                 <p className="ink mx-auto mt-3 max-w-lg text-center font-serif text-[1.3rem] leading-snug italic">
                   By order of the organizing court, all who enter the arena shall abide by the following decree.
                 </p>
