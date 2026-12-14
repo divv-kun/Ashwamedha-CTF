@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { MotionConfig } from 'framer-motion'
+import { newTrace, startSpan, trackEvent } from './utils/telemetry'
 import { SoundProvider } from './audio/SoundContext'
 import { sound } from './audio/soundEngine'
 import { RegisterProvider } from './components/register/RegisterContext'
@@ -26,14 +27,31 @@ import Threshold from './components/shared/Threshold'
 const SEEN_KEY = 'ashwamedha:intro-seen'
 
 function shouldPlayIntro() {
-  if (typeof window === 'undefined') return false
+  const sp = startSpan({ step: 'app:should_play_intro', file: 'src/App.jsx', fn: 'shouldPlayIntro', line: 30 })
+  if (typeof window === 'undefined') {
+    sp.end('fallback', { play: false, reason: 'ssr' })
+    return false
+  }
   const params = new URLSearchParams(window.location.search)
-  if (params.has('intro')) return true // ?intro forces the intro (testing)
-  if (params.has('nointro')) return false
-  if (getDeviceProfile().reducedMotion) return false
+  if (params.has('intro')) {
+    sp.end('ok', { play: true, reason: 'query_intro' })
+    return true // Chandransh : ?intro testing ke liye intro force karta hai.
+  }
+  if (params.has('nointro')) {
+    sp.end('ok', { play: false, reason: 'query_nointro' })
+    return false
+  }
+  if (getDeviceProfile().reducedMotion) {
+    sp.end('fallback', { play: false, reason: 'reduced_motion' })
+    return false
+  }
   try {
-    return sessionStorage.getItem(SEEN_KEY) !== '1'
+    sp.touch('sessionStorage', SEEN_KEY, 'read')
+    const play = sessionStorage.getItem(SEEN_KEY) !== '1'
+    sp.end('ok', { play, reason: play ? 'first_visit' : 'already_seen' })
+    return play
   } catch {
+    sp.end('fallback', { play: true, reason: 'storage_blocked' })
     return true
   }
 }
@@ -42,13 +60,18 @@ export default function App() {
   const [intro, setIntro] = useState(shouldPlayIntro)
 
   const done = useCallback(() => {
+    const traceId = newTrace('app:intro_done')
+    const sp = startSpan({ step: 'app:intro_done', file: 'src/App.jsx', fn: 'done', line: 61, traceId })
     try {
+      sp.touch('sessionStorage', SEEN_KEY, 'write')
       sessionStorage.setItem(SEEN_KEY, '1')
     } catch {
-      /* private mode: fine */
+      /* Chandransh : Private mode mein storage error ignore karte hain */
     }
     setIntro(false)
     window.scrollTo(0, 0)
+    sp.end('ok')
+    trackEvent('intro_completed', {}, traceId)
   }, [])
 
   // Palace ambience follows the mute toggle once the intro is over.
