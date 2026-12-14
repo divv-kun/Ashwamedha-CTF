@@ -2,7 +2,7 @@
  * THE KINGDOM AWAITS: the closing scene. The courtyard at sunset with
  * the royal chariot waiting in the distance.
  */
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { useRef } from 'react'
 import RoyalButton from '../shared/RoyalButton'
 import { Colonnade, PalaceSkyline } from '../shared/Architecture'
@@ -32,20 +32,21 @@ function DistantChariot() {
 
 export default function FinalCall() {
   const ref = useRef(null)
+  const reduce = useReducedMotion()
   const { openRegister } = useRegister()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const sunY = useTransform(scrollYProgress, [0, 1], ['20%', '-10%'])
   const chariotX = useTransform(scrollYProgress, [0.1, 0.9], ['-6%', '6%'])
 
   return (
-    <section ref={ref} aria-labelledby="final-title" className="relative flex min-h-[92vh] items-center overflow-hidden py-32">
+    <section ref={ref} aria-labelledby="final-title" className="relative flex min-h-[92svh] items-center overflow-hidden py-32">
       <div
         className="absolute inset-0"
         style={{ background: 'linear-gradient(180deg,#171411 0%,#4a1a12 30%,#b4552a 58%,#e9a456 72%,#2a140c 100%)' }}
         aria-hidden
       />
       <motion.div
-        style={{ y: sunY }}
+        style={reduce ? undefined : { y: sunY }}
         className="absolute top-[38%] left-1/2 h-[46vmin] w-[46vmin] -translate-x-1/2 rounded-full"
         aria-hidden
       >
@@ -54,7 +55,7 @@ export default function FinalCall() {
       <div className="absolute inset-x-0 bottom-[14%] h-[38%]" aria-hidden>
         <PalaceSkyline className="h-full w-full" fill="#2a120b" />
       </div>
-      <motion.div style={{ x: chariotX }} className="absolute bottom-[12%] left-[58%] h-[9vmin] w-[26vmin]" aria-hidden>
+      <motion.div style={reduce ? undefined : { x: chariotX }} className="absolute bottom-[12%] left-[58%] h-[9vmin] w-[26vmin]" aria-hidden>
         <DistantChariot />
       </motion.div>
       <div className="absolute inset-x-0 bottom-0 h-[30%]" aria-hidden>
@@ -62,7 +63,7 @@ export default function FinalCall() {
       </div>
       <div className="absolute inset-0 bg-[radial-gradient(90%_70%_at_50%_40%,transparent_30%,rgba(14,11,9,.7))]" aria-hidden />
 
-      <div className="relative z-10 mx-auto max-w-4xl px-5 pb-[18vh] text-center">
+      <div className="relative z-10 mx-auto max-w-4xl px-5 pb-[18svh] text-center">
         <motion.h2
           id="final-title"
           initial={{ opacity: 0, y: 30, letterSpacing: '0.22em' }}

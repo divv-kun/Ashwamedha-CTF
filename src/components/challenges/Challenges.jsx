@@ -179,6 +179,7 @@ function Chamber({ c, index, selected, onSelect }) {
         onFocus={inscribe}
         aria-expanded={selected}
         aria-controls="chamber-detail"
+        aria-label={c.title}
         className="group relative block aspect-[120/200] w-full text-center drop-shadow-[0_18px_22px_rgba(0,0,0,.55)] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] hover:-translate-y-1 focus-visible:outline-offset-4"
       >
         <ChamberArch uid={uid} selected={selected} />
@@ -196,10 +197,7 @@ function Chamber({ c, index, selected, onSelect }) {
         <span className="absolute inset-x-[16%] top-[60%] font-serif text-[12.5px] leading-tight text-sand/90 italic sm:text-[13px]">
           {c.chamber}
         </span>
-        <span
-          className="absolute inset-x-[10%] top-[78%] bottom-[3%] grid place-items-center font-display text-[12.5px] leading-[1.15] tracking-[0.06em] text-ivory uppercase sm:text-[13px]"
-          aria-label={c.title}
-        >
+        <span className="absolute inset-x-[10%] top-[78%] bottom-[3%] grid place-items-center font-display text-[12.5px] leading-[1.15] tracking-[0.06em] text-ivory uppercase sm:text-[13px]">
           <span aria-hidden>{title}</span>
         </span>
       </button>

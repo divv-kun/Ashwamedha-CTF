@@ -55,7 +55,7 @@ export default function Modal({ open, onClose, labelledBy, children, wide = fals
             role="dialog"
             aria-modal="true"
             aria-labelledby={labelledBy}
-            className={`manuscript relative max-h-[92vh] w-full overflow-y-auto border-[10px] border-stone-light p-7 sm:p-10 ${
+            className={`manuscript relative max-h-[92dvh] w-full overflow-y-auto border-[10px] border-stone-light p-7 sm:p-10 ${
               wide ? 'sm:max-w-3xl' : 'sm:max-w-xl'
             }`}
             initial={{ y: 40, opacity: 0, scale: 0.98 }}

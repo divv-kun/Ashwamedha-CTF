@@ -26,7 +26,20 @@ import ErrorBoundary from '../shared/ErrorBoundary'
 import { getDeviceProfile } from '../../hooks/useDeviceTier'
 
 const PalaceCourtyard = lazy(() => import('../../three/scenes/PalaceCourtyard'))
-const POSTER = '/hero-poster.jpg'
+
+// Chandransh : Missing /hero-poster.jpg 404 hatane ke liye pure CSS royal backdrop fallback banaya hai.
+function HeroFallbackBackdrop() {
+  return (
+    <div
+      aria-hidden
+      className="absolute inset-0"
+      style={{
+        background:
+          'radial-gradient(65% 45% at 50% 34%, rgba(205,150,72,0.22), rgba(74,16,27,0.28) 45%, #120b08 85%)',
+      }}
+    />
+  )
+}
 
 /* ───────────── framed pieces ───────────── */
 
@@ -153,7 +166,6 @@ export default function Hero({ ready }) {
   // The scene reads this every frame; the entrance timeline animates it.
   const reveal = useRef({ arch: mode.still ? 1 : 0, seal: mode.still ? 1 : 0, still: mode.still }).current
   const [sceneReady, setSceneReady] = useState(!mode.webgl)
-  const [posterOk, setPosterOk] = useState(true)
   const onSceneReady = useCallback(() => setSceneReady(true), [])
   // Mount the 3D scene once the intro has handed over (it has its own WebGL scene).
   const mountScene = mode.webgl && ready
@@ -232,18 +244,10 @@ export default function Hero({ ready }) {
     >
       {/* the palace */}
       <div className="absolute inset-0" aria-hidden>
-        {!mode.webgl && posterOk && (
-          <img
-            src={POSTER}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover"
-            fetchPriority="high"
-            onError={() => setPosterOk(false)}
-          />
-        )}
+        {!mode.webgl && <HeroFallbackBackdrop />}
         {mountScene && (
-          <ErrorBoundary fallback={null}>
-            <Suspense fallback={null}>
+          <ErrorBoundary name="PalaceCourtyard" fallback={<HeroFallbackBackdrop />}>
+            <Suspense fallback={<HeroFallbackBackdrop />}>
               <PalaceCourtyard
                 reveal={reveal}
                 scroll={scrollYProgress}
@@ -272,7 +276,12 @@ export default function Hero({ ready }) {
       />
 
       {/* the words */}
-      <motion.div ref={content} style={{ opacity: fade, y: lift }} className="relative z-10 mx-auto w-full max-w-6xl px-5 text-center">
+      {/* Chandransh : Reduced motion par scroll parallax disable rakhte hain. */}
+      <motion.div
+        ref={content}
+        style={mode.still ? undefined : { opacity: fade, y: lift }}
+        className="relative z-10 mx-auto w-full max-w-6xl px-5 text-center"
+      >
         <p
           data-enter="kicker"
           style={hidden}
@@ -286,7 +295,7 @@ export default function Hero({ ready }) {
         <h1
           id="hero-title"
           aria-label={eventConfig.eventName}
-          className="hero-title mt-5 font-serif text-[clamp(2.5rem,9.2vw,8.4rem)] leading-[0.92] font-semibold tracking-[0.12em] whitespace-nowrap sm:mt-6"
+          className="hero-title mt-5 font-serif text-[clamp(2rem,8.8vw,8.4rem)] leading-[0.92] font-semibold tracking-[0.12em] sm:mt-6 sm:whitespace-nowrap"
         >
           {[...eventConfig.eventName].map((ch, i) => (
             <span key={i} data-l aria-hidden className="text-engraved inline-block" style={hidden}>

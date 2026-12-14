@@ -3,7 +3,7 @@
  * scroll; active-section indicator; sound toggle; REGISTER NOW; and the
  * Royal Map (the mobile menu and an optional explorer on desktop).
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useScroll, useMotionValueEvent } from 'framer-motion'
 import { Map as MapIcon, Volume2, VolumeX, X } from '../shared/CraftIcons'
 import { NAV } from '../../config/navigation'
@@ -15,6 +15,7 @@ import RoyalSeal from '../shared/RoyalSeal'
 import RoyalButton from '../shared/RoyalButton'
 import RoyalMap from './RoyalMap'
 import { eventConfig } from '../../config/eventConfig'
+import { newTrace, startSpan, trackEvent } from '../../utils/telemetry'
 
 export default function Navigation() {
   const ids = useMemo(() => NAV.map((n) => n.id), [])
@@ -27,17 +28,56 @@ export default function Navigation() {
 
   useMotionValueEvent(scrollY, 'change', (v) => setSolid(Math.min(1, v / 400)))
 
+  const mapRef = useRef(null)
+  const mapTriggerRef = useRef(null)
+
   useEffect(() => {
     if (!mapOpen) return
-    const onKey = (e) => e.key === 'Escape' && setMapOpen(false)
+    // Chandransh : RoyalMap khulne par focus restore, body scroll lock aur Tab focus trap lagate hain.
+    const prevFocus = document.activeElement
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setMapOpen(false)
+        return
+      }
+      if (e.key === 'Tab' && mapRef.current) {
+        const focusables = mapRef.current.querySelectorAll('a, button, [tabindex]:not([tabindex="-1"])')
+        if (!focusables.length) return
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prevOverflow
+      if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus()
+      else mapTriggerRef.current?.focus()
+    }
   }, [mapOpen])
 
   const go = (id) => {
+    // Chandransh : Har section navigation click ko traceId ke saath log karte hain.
+    const traceId = newTrace('nav:scroll_to_section', { sectionId: id, viaMap: mapOpen })
+    const sp = startSpan({ step: 'nav:go', file: 'src/components/navigation/Navigation.jsx', fn: 'go', line: 38, traceId, inputs: { id } })
     setMapOpen(false)
+    trackEvent('nav_section_click', { sectionId: id, viaMap: mapOpen }, traceId)
     // Wait for the map to close before scrolling.
-    setTimeout(() => scrollToSection(id), mapOpen ? 350 : 0)
+    setTimeout(() => {
+      scrollToSection(id)
+      sp.touch('dom', `#${id}`, 'scroll')
+      sp.end('ok')
+    }, mapOpen ? 350 : 0)
   }
 
   return (
@@ -72,7 +112,7 @@ export default function Navigation() {
             </span>
           </button>
 
-          <ul className="ml-auto hidden items-center gap-1 xl:flex">
+          <ul className="ml-auto hidden items-center gap-1 lg:flex">
             {NAV.filter((n) => n.inNav).map((n) => (
               <li key={n.id}>
                 <a
@@ -101,7 +141,7 @@ export default function Navigation() {
             ))}
           </ul>
 
-          <div className="ml-auto flex items-center gap-2 xl:ml-4">
+          <div className="ml-auto flex items-center gap-2 lg:ml-4">
             <button
               onClick={toggle}
               aria-label={muted ? 'Unmute ambient sound' : 'Mute ambient sound'}
@@ -111,6 +151,7 @@ export default function Navigation() {
               {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
             </button>
             <button
+              ref={mapTriggerRef}
               onClick={() => setMapOpen(true)}
               aria-label="Open the Royal Map"
               aria-expanded={mapOpen}
@@ -136,6 +177,7 @@ export default function Navigation() {
       <AnimatePresence>
         {mapOpen && (
           <motion.div
+            ref={mapRef}
             className="fixed inset-0 z-110 overflow-y-auto bg-[#0e0b09]/97"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

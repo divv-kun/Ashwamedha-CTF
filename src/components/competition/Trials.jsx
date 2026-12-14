@@ -14,6 +14,7 @@
  */
 import { lazy, Suspense, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion'
+import ErrorBoundary from '../shared/ErrorBoundary'
 import SectionHeading from '../shared/SectionHeading'
 import Pending from '../shared/Pending'
 import { competitionConfig } from '../../config/competitionConfig'
@@ -138,13 +139,15 @@ function PinnedCorridor({ next, quality }) {
   const s = STAGES[state.active]
 
   return (
-    <div ref={track} className="relative h-[560vh] md:h-[500vh]">
+    <div ref={track} className="relative h-[560svh] md:h-[500svh]">
       <div className="sticky top-0 h-svh overflow-hidden">
         {/* the corridor: full bleed on desktop, the upper part of the screen on phones */}
         <div className="absolute inset-x-0 top-0 h-[50%] md:h-full">
-          <Suspense fallback={<div className="h-full w-full bg-[#140d0b]" />}>
-            <DiyaPathway progress={scrollYProgress} quality={quality} className="h-full w-full" />
-          </Suspense>
+          <ErrorBoundary name="DiyaPathway" fallback={<div className="h-full w-full bg-[#140d0b]" />}>
+            <Suspense fallback={<div className="h-full w-full bg-[#140d0b]" />}>
+              <DiyaPathway progress={scrollYProgress} quality={quality} className="h-full w-full" />
+            </Suspense>
+          </ErrorBoundary>
           {/* soften the edges into the page */}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-charcoal to-transparent" aria-hidden />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-charcoal to-transparent md:h-32" aria-hidden />
@@ -156,9 +159,9 @@ function PinnedCorridor({ next, quality }) {
           />
         </div>
 
-        {/* the stage beside the lamp */}
+        {/* Chandransh : Chhote phones par StageText clip na ho isliye mobile par overflow-y-auto diya hai. */}
         <motion.div
-          className="absolute inset-x-0 bottom-0 top-[46%] px-5 pb-24 sm:px-8 md:inset-y-0 md:top-0 md:right-auto md:flex md:w-[min(46%,560px)] md:items-center md:pb-0 md:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]"
+          className="absolute inset-x-0 bottom-0 top-[46%] overflow-y-auto px-5 pb-24 sm:px-8 md:inset-y-0 md:top-0 md:right-auto md:flex md:w-[min(46%,560px)] md:items-center md:overflow-visible md:pb-0 md:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]"
           animate={{ opacity: state.finale ? 0 : 1, x: state.finale ? -24 : 0 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           style={{ pointerEvents: state.finale ? 'none' : undefined }}
@@ -251,10 +254,12 @@ function StillCorridor({ next, webgl, reduce }) {
   return (
     <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
       {webgl && (
-        <div className="relative mb-12 h-[clamp(280px,52vh,560px)] overflow-hidden">
-          <Suspense fallback={<div className="h-full w-full bg-[#140d0b]" />}>
-            <DiyaPathway still quality="low" className="h-full w-full" />
-          </Suspense>
+        <div className="relative mb-12 h-[clamp(280px,52svh,560px)] overflow-hidden">
+          <ErrorBoundary name="DiyaPathwayStill" fallback={<div className="h-full w-full bg-[#140d0b]" />}>
+            <Suspense fallback={<div className="h-full w-full bg-[#140d0b]" />}>
+              <DiyaPathway still quality="low" className="h-full w-full" />
+            </Suspense>
+          </ErrorBoundary>
           <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-linear-to-b from-charcoal to-transparent" aria-hidden />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-charcoal to-transparent" aria-hidden />
         </div>
@@ -306,7 +311,8 @@ export default function Trials() {
           </ol>
         </>
       ) : (
-        <StillCorridor next={next} webgl={webgl} reduce={reduce} />
+        /* Chandransh : Reduced motion par Three.js download aur mount avoid karte hain. */
+        <StillCorridor next={next} webgl={webgl && !reduce} reduce={reduce} />
       )}
     </section>
   )
