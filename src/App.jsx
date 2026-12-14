@@ -19,7 +19,6 @@ import FAQ from './components/faq/FAQ'
 import Contact from './components/contact/Contact'
 import FinalCall from './components/cta/FinalCall'
 import Footer from './components/footer/Footer'
-import CustomCursor from './components/shared/CustomCursor'
 import DustField from './components/shared/DustField'
 import PalaceEnvironment from './components/shared/PalaceEnvironment'
 import Threshold from './components/shared/Threshold'
@@ -96,7 +95,6 @@ export default function App() {
             <Footer />
           </div>
           {intro && <IntroExperience onDone={done} />}
-          <CustomCursor />
         </RegisterProvider>
       </SoundProvider>
     </MotionConfig>

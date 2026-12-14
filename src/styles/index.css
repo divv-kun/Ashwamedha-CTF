@@ -79,11 +79,17 @@
   }
 }
 
-/* Hide the system cursor only when the custom cursor is active. */
-html.has-royal-cursor,
-html.has-royal-cursor a,
-html.has-royal-cursor button {
-  cursor: none;
+/* Native hotspot tracking, with no pointer listeners or animation loop. */
+@media (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  body {
+    cursor: url('/royal-arrow.svg') 1 1, auto;
+  }
+  :is(a[href], button:enabled, summary, [role='button'], [data-cursor='hover']) {
+    cursor: url('/royal-arrow-active.svg') 1 1, pointer;
+  }
+  :is(input, textarea, select, [contenteditable], button:disabled) {
+    cursor: revert;
+  }
 }
 
 /* ───────────── Type roles ─────────────
