@@ -13,6 +13,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { attachWebGLTracing } from '../../utils/telemetry'
 import { Environment, Lightformer } from '@react-three/drei'
 import { AdditiveBlending, BufferAttribute, BufferGeometry, MathUtils, ShaderMaterial, Shape, Vector3 } from 'three'
 import BrassDiya from '../models/BrassDiya'
@@ -412,6 +413,10 @@ export default function DiyaPathway({ progress, still = false, quality = 'high',
         dpr={quality === 'high' ? [1, 1.6] : [1, 1.25]}
         gl={{ antialias: quality === 'high', powerPreference: 'high-performance' }}
         camera={{ position: [0, 1.4, 4], fov: 34, near: 0.05, far: 40 }}
+        onCreated={({ gl }) => {
+          // Chandransh : DiyaPathway WebGL context events trace karte hain.
+          attachWebGLTracing(gl.domElement, 'DiyaPathway')
+        }}
       >
         <Scene progress={progress} store={store} quality={quality} />
       </Canvas>

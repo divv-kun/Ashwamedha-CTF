@@ -5,6 +5,7 @@
  */
 import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { attachWebGLTracing } from '../../utils/telemetry'
 import { FogExp2, Vector3 } from 'three'
 import RoyalTeam from '../models/RoyalTeam'
 import Corridor from '../environments/Corridor'
@@ -150,6 +151,8 @@ export default function JourneyScene({ clock, onStart, quality = 'high', portrai
       gl={{ antialias: quality === 'high', powerPreference: 'high-performance', alpha: false }}
       camera={{ fov: 50, near: 0.1, far: 220, position: [0, 2.4, -15] }}
       onCreated={({ gl }) => {
+        // Chandransh : WebGL context loss/restore events ko central telemetry se jodte hain.
+        attachWebGLTracing(gl.domElement, 'JourneyScene')
         gl.domElement.addEventListener('webglcontextlost', (e) => {
           e.preventDefault()
           onError?.(new Error('WebGL context lost'))

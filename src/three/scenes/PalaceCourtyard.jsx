@@ -21,6 +21,7 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { attachWebGLTracing } from '../../utils/telemetry'
 import {
   AdditiveBlending,
   BackSide,
@@ -654,7 +655,7 @@ function isInside(o, ancestor) {
 }
 
 function Scene({ reveal, scroll, quality, still }) {
-  const __g = useThree((s) => s.gl); window.__heroGL = __g
+  // Chandransh : Production mein window.__heroGL debug global hata diya hai.
   const m = useMemo(() => createPalaceMaterials(quality), [quality])
   useEffect(
     () => () => {
@@ -729,7 +730,11 @@ export default function PalaceCourtyard({ reveal, scroll, quality = 'high', stil
         camera={{ position: [0, 1.75, 12.6], fov: 50, near: 0.1, far: 400 }}
         eventSource={typeof document !== 'undefined' ? document.body : undefined}
         eventPrefix="client"
-        onCreated={() => requestAnimationFrame(() => onReady?.())}
+        onCreated={({ gl }) => {
+          // Chandransh : PalaceCourtyard WebGL context events trace karte hain.
+          attachWebGLTracing(gl.domElement, 'PalaceCourtyard')
+          requestAnimationFrame(() => onReady?.())
+        }}
       >
         <Scene reveal={reveal} scroll={scroll} quality={quality} still={still} />
       </Canvas>

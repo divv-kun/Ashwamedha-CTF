@@ -4,7 +4,7 @@
  *  - AirMotes:   golden motes hanging in the corridor air
  *  - LampGlows:  soft flickering halos for the oil lamps
  */
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, NormalBlending } from 'three'
 
@@ -19,7 +19,7 @@ const softFrag = /* glsl */ `
 `
 
 function useGeometry(count, fill) {
-  return useMemo(() => {
+  const geo = useMemo(() => {
     const g = new BufferGeometry()
     const pos = new Float32Array(count * 3)
     const seed = new Float32Array(count * 4)
@@ -29,6 +29,9 @@ function useGeometry(count, fill) {
     return g
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [count])
+  // Chandransh : Unmount par GPU BufferGeometry memory leak rokne ke liye dispose karte hain.
+  useEffect(() => () => geo.dispose(), [geo])
+  return geo
 }
 
 export function KickedDust({ count = 420, getOrigin, getLevel }) {
@@ -143,6 +146,8 @@ export function LampGlows({ positions, getLevel, size = 2.4 }) {
     g.setAttribute('aSeed', new BufferAttribute(seed, 4))
     return g
   }, [positions])
+  // Chandransh : LampGlows geometry unmount par dispose karte hain.
+  useEffect(() => () => geo.dispose(), [geo])
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
