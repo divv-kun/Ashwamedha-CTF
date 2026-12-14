@@ -1,0 +1,153 @@
+/* ── The royal library (FAQ) ── */
+
+/* The cabinet: carved sheesham around a dark, lamp-lit interior. */
+.library-cabinet {
+  position: relative;
+  padding: 12px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 220, 170, 0.14),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.6),
+    0 30px 60px -30px rgba(0, 0, 0, 0.9);
+}
+.library-interior {
+  position: relative;
+  background:
+    radial-gradient(60% 45% at 50% 0%, rgba(255, 200, 130, 0.1), transparent 70%),
+    linear-gradient(180deg, #120b07, #1a110b 60%, #140d08);
+  box-shadow:
+    inset 0 16px 26px -10px rgba(0, 0, 0, 0.9),
+    inset 4px 0 12px rgba(0, 0, 0, 0.5),
+    inset -4px 0 12px rgba(0, 0, 0, 0.5);
+}
+/* The carved mullion between the two columns of folios. */
+@media (min-width: 1024px) {
+  .library-interior::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 10px;
+    translate: -50% 0;
+    background: linear-gradient(90deg, #22130b, #3d2416 40%, #2a170e);
+    box-shadow:
+      inset 1px 0 0 rgba(255, 220, 170, 0.12),
+      0 0 14px rgba(0, 0, 0, 0.7);
+  }
+}
+
+/* A folio row. */
+.folio {
+  margin-bottom: 0.75rem;
+}
+.folio-leaf {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  text-align: left;
+  transition: filter 0.5s var(--ease-royal);
+}
+/* The wooden boards a pothi is kept between. */
+.folio-board {
+  align-self: stretch;
+  width: 14px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 220, 170, 0.14),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.55),
+    0 4px 8px rgba(0, 0, 0, 0.5);
+}
+/* The palm leaf itself: long, round-ended, fibrous, darker at its aged edges. */
+.folio-face {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 5px -3px;
+  padding: 0.85rem 0.9rem 0.85rem 2.6rem;
+  border-radius: 16px / 50%;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 4px, rgba(96, 62, 22, 0.07) 4px 5px),
+    radial-gradient(70% 120% at 30% 30%, rgba(255, 244, 214, 0.35), transparent 70%),
+    linear-gradient(180deg, #d9c18a 0%, #c9aa6c 55%, #b7955a 100%);
+  box-shadow:
+    inset 0 0 14px rgba(96, 58, 20, 0.45),
+    inset 0 1px 0 rgba(255, 244, 214, 0.5),
+    0 3px 6px rgba(0, 0, 0, 0.45);
+  transition:
+    box-shadow 0.5s var(--ease-royal),
+    background-color 0.5s;
+}
+/* The string hole, with the binding cord running through it. */
+.folio-hole {
+  position: absolute;
+  left: 1.05rem;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  translate: 0 -50%;
+  border-radius: 999px;
+  background: radial-gradient(circle at 60% 60%, #2a1a0c, #4a3018);
+  box-shadow: 0 1px 0 rgba(255, 244, 214, 0.45);
+}
+.folio-hole::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.7rem;
+  height: 2px;
+  translate: -100% -50%;
+  background: linear-gradient(90deg, #6a1a2a, #9a3a3a);
+  border-radius: 2px;
+}
+.folio-q {
+  flex: 1;
+  font-size: clamp(0.98rem, 0.95rem + 0.2vw, 1.08rem);
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  transition: color 0.3s;
+}
+@media (hover: hover) {
+  .folio-leaf:hover {
+    filter: brightness(1.08);
+  }
+  .folio-leaf:hover .folio-q {
+    color: #7a2620;
+  }
+}
+/* The open folio is held under the lamp. */
+.folio.is-open .folio-face {
+  box-shadow:
+    inset 0 0 14px rgba(96, 58, 20, 0.35),
+    inset 0 1px 0 rgba(255, 244, 214, 0.6),
+    0 0 0 1px rgba(194, 160, 101, 0.55),
+    0 0 26px rgba(255, 190, 110, 0.22);
+}
+.folio.is-open .folio-q {
+  color: #7a2620;
+}
+.folio-answer {
+  box-shadow: inset 0 10px 14px -8px rgba(60, 36, 18, 0.55);
+}
+
+/* Ink-reveal: the answer is written in from left to right. */
+.ink-reveal {
+  -webkit-mask-image: linear-gradient(100deg, #000 40%, transparent 60%);
+  mask-image: linear-gradient(100deg, #000 40%, transparent 60%);
+  -webkit-mask-size: 250% 100%;
+  mask-size: 250% 100%;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+  animation: ink-in 0.9s 0.12s cubic-bezier(0.33, 0, 0.2, 1) forwards;
+}
+@keyframes ink-in {
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}

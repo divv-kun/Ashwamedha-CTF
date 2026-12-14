@@ -1,12 +1,15 @@
 /**
  * SEEKERS OF KNOWLEDGE: the ancient royal library. Shelves of bound
- * manuscripts line the walls; each question is a palm-leaf bundle with a
- * label slip, and its answer opens on a parchment leaf beneath it.
+ * manuscripts line the walls; at the centre stands a carved reading
+ * cabinet. Each question is a palm-leaf folio between wooden boards; the
+ * open one is held under the lamp and its answer is inked onto the
+ * parchment leaf beneath it.
  */
 import SectionHeading from '../shared/SectionHeading'
 import Reveal from '../shared/Reveal'
 import { AccordionItem } from '../shared/Accordion'
 import { faqConfig } from '../../config/faqConfig'
+import './library.css'
 
 const enc = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 
@@ -58,17 +61,43 @@ export default function FAQ() {
 
       <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading id="faq-title" compact kicker="Frequently asked questions" title="Seekers of Knowledge" deva="ग्रन्थालय" />
-        <div className="grid gap-x-10 lg:grid-cols-2">
-          {cols.map((col, c) => (
-            <Reveal key={c} delay={c * 0.1} className="lg:self-start">
-              {col.map((f) => (
-                <AccordionItem key={f.q} title={f.q} variant="library">
-                  {f.answer || <span className="italic opacity-75">To be confirmed by the organizers.</span>}
-                </AccordionItem>
-              ))}
-            </Reveal>
-          ))}
-        </div>
+        {/* the reading cabinet: a carved crown with its brass plaque, then the folios */}
+        <Reveal>
+          <div className="relative mx-auto max-w-5xl">
+            <div className="relative z-[1] mx-auto -mb-1 flex w-[min(100%,420px)] flex-col items-center" aria-hidden>
+              <svg viewBox="0 0 420 34" className="w-full" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="crown-wood" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0" stopColor="#4a2c1a" />
+                    <stop offset="1" stopColor="#24140b" />
+                  </linearGradient>
+                </defs>
+                <path d="M0 34 L18 20 H150 Q180 20 196 6 Q210 -2 224 6 Q240 20 270 20 H402 L420 34 Z" fill="url(#crown-wood)" />
+                <path d="M18 20.5 H150 Q180 20.5 196 6.5 Q210 -1.5 224 6.5 Q240 20.5 270 20.5 H402" stroke="rgba(255,220,170,.18)" fill="none" />
+              </svg>
+            </div>
+            <div className="library-cabinet wood">
+              <div className="absolute top-0 left-1/2 z-[2] -translate-x-1/2 -translate-y-1/2">
+                <div className="brass-plate px-7 py-1.5 whitespace-nowrap">
+                  <span className="rivet absolute top-1/2 left-1.5 h-1.5 w-1.5 -translate-y-1/2" aria-hidden />
+                  <span className="rivet absolute top-1/2 right-1.5 h-1.5 w-1.5 -translate-y-1/2" aria-hidden />
+                  <p className="brass-plate-text type-label tracking-[0.3em]">The royal library</p>
+                </div>
+              </div>
+              <div className="library-interior grid gap-x-14 px-4 pt-10 pb-6 sm:px-7 lg:grid-cols-2">
+                {cols.map((col, c) => (
+                  <div key={c} className="lg:self-start">
+                    {col.map((f) => (
+                      <AccordionItem key={f.q} title={f.q} variant="library">
+                        {f.answer || <span className="italic opacity-75">To be confirmed by the organizers.</span>}
+                      </AccordionItem>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   )

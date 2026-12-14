@@ -25,8 +25,8 @@ function LotusBud({ open }) {
  * One accordion row, in the material of the room it sits in:
  *   stone    carved groove with a brass diamond marker (default)
  *   vellum   ink on parchment: a ruled manuscript section that unfolds
- *   library  a palm-leaf manuscript bundle between wooden covers, its
- *            answer opening on a parchment leaf beneath
+ *   library  a palm-leaf folio between wooden boards, its answer inked
+ *            onto a parchment leaf beneath (styles in faq/library.css)
  */
 export function AccordionItem({ title, children, index, defaultOpen = false, variant = 'stone' }) {
   const [open, setOpen] = useState(defaultOpen)
@@ -94,36 +94,16 @@ export function AccordionItem({ title, children, index, defaultOpen = false, var
 
   if (variant === 'library')
     return (
-      <div className="mb-3">
+      <div className={`folio ${open ? 'is-open' : ''}`}>
         <h3>
-          <button
-            {...btn}
-            className={`group relative flex w-full items-stretch text-left transition-[filter] duration-500 hover:brightness-115 ${
-              open ? 'brightness-110' : ''
-            }`}
-          >
-            {/* wooden cover with a brass boss */}
-            <span className="wood relative grid w-11 shrink-0 place-items-center rounded-l-[10px] shadow-[inset_-2px_0_0_rgba(0,0,0,.45),inset_1px_1px_0_rgba(255,220,170,.12)]" aria-hidden>
-              <span className="rivet h-2.5 w-2.5" />
-            </span>
-            {/* the palm-leaf stack, its edges showing */}
-            <span
-              className="relative flex flex-1 items-center gap-3 py-3.5 pr-3 pl-4"
-              style={{
-                background:
-                  'repeating-linear-gradient(180deg, rgba(0,0,0,.0) 0 3px, rgba(0,0,0,.18) 3px 4px), linear-gradient(180deg, #6b4f30, #57401f 50%, #4a361c)',
-                boxShadow: 'inset 0 1px 0 rgba(255,230,180,.18), inset 0 -1px 0 rgba(0,0,0,.4)',
-              }}
-            >
-              {/* the label slip tied to the bundle */}
-              <span className="relative flex-1 bg-[#d8c69e] px-3.5 py-1.5 shadow-[0_2px_4px_rgba(0,0,0,.45),inset_0_0_10px_rgba(120,80,40,.25)]">
-                <span className="ink type-heading block text-[clamp(0.98rem,0.95rem+0.2vw,1.08rem)] leading-snug tracking-[0.04em] group-hover:text-[#7a2620]">
-                  {title}
-                </span>
-              </span>
-              {/* cord and tassel */}
+          <button {...btn} className="folio-leaf group">
+            <span className="folio-board wood" aria-hidden />
+            <span className="folio-face">
+              {/* the string hole the binding cord passes through */}
+              <span className="folio-hole" aria-hidden />
+              <span className="folio-q ink type-heading">{title}</span>
               <motion.span
-                className="relative grid w-6 shrink-0 place-items-center text-[#c2a065]"
+                className="relative grid w-6 shrink-0 place-items-center text-[#8a5a24]"
                 animate={{ rotate: open ? 90 : 0 }}
                 transition={{ duration: 0.45, ease }}
                 aria-hidden
@@ -134,8 +114,7 @@ export function AccordionItem({ title, children, index, defaultOpen = false, var
                 </svg>
               </motion.span>
             </span>
-            {/* the far cover */}
-            <span className="wood w-3 shrink-0 rounded-r-[10px] shadow-[inset_1px_0_0_rgba(0,0,0,.45)]" aria-hidden />
+            <span className="folio-board wood" aria-hidden />
           </button>
         </h3>
         <AnimatePresence initial={false}>
@@ -148,8 +127,9 @@ export function AccordionItem({ title, children, index, defaultOpen = false, var
               transition={{ duration: 0.45, ease }}
               className="overflow-hidden"
             >
-              <div className="vellum mx-3 px-6 pt-6 pb-6 sm:px-8" style={{ boxShadow: 'inset 0 10px 14px -8px rgba(60,36,18,.55)' }}>
-                <div className="ink-soft relative z-[1] font-serif text-[1.1rem] leading-relaxed">{children}</div>
+              {/* the answer, inked onto the leaf beneath as it opens */}
+              <div className="vellum folio-answer mx-1 px-6 sm:mx-4 pt-6 pb-6 sm:px-8">
+                <div className="ink-reveal ink-soft relative z-[1] font-serif text-[1.12rem] leading-relaxed">{children}</div>
               </div>
             </motion.div>
           )}
