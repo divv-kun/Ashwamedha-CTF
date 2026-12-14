@@ -10,22 +10,19 @@
  * Escape skips, and any failure falls back to the lite version or straight
  * into the site.
  */
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Volume2, VolumeX, SkipForward } from '../shared/CraftIcons'
 import { useSound } from '../../audio/SoundContext'
 import { sound } from '../../audio/soundEngine'
 import { getDeviceProfile } from '../../hooks/useDeviceTier'
 import ErrorBoundary from '../shared/ErrorBoundary'
+import FrameSequenceCanvas from '../shared/FrameSequenceCanvas'
 import RoyalSeal from '../shared/RoyalSeal'
 import IntroCaption from './IntroCaption'
 import IntroLite from './IntroLite'
 import { eventConfig } from '../../config/eventConfig'
-
-const loadScene = () => import('../../three/scenes/JourneyScene')
-const JourneyScene = lazy(loadScene)
-// The timeline is tiny but lives with the 3D code; load it alongside.
-const loadTimeline = () => import('../../three/animations/introTimeline')
+import * as introTimeline from '../../config/introTimeline'
 
 function HUD({ clock, timeline, onFinish }) {
   const [caption, setCaption] = useState(-1)
@@ -96,9 +93,6 @@ function GateScreen({ onBegin, onSkip }) {
   const first = useRef(null)
   useEffect(() => {
     first.current?.focus()
-    // Prefetch the 3D chunk while the visitor reads the threshold screen.
-    loadScene()
-    loadTimeline()
   }, [])
 
   return (
@@ -178,11 +172,9 @@ function GateScreen({ onBegin, onSkip }) {
 export default function IntroExperience({ onDone }) {
   const profile = getDeviceProfile()
   const [phase, setPhase] = useState('gate') // gate | playing | leaving
-  const [mode, setMode] = useState(profile.tier === 'lite' ? 'lite' : '3d')
-  const [timeline, setTimeline] = useState(null)
+  const [mode, setMode] = useState(profile.tier === 'lite' ? 'lite' : 'frames')
   const clock = useRef({ start: null }).current
   const { muted, toggle } = useSound()
-  const portrait = typeof window !== 'undefined' && window.innerHeight > window.innerWidth
 
   useEffect(() => {
     document.body.classList.add('intro-lock')
@@ -211,19 +203,12 @@ export default function IntroExperience({ onDone }) {
       sound.unlock()
       sound.setMuted(false)
     }
-    if (mode === '3d') {
-      try {
-        setTimeline(await loadTimeline())
-      } catch {
-        setMode('lite')
-      }
-    }
     setPhase('playing')
   }
 
   const onSceneStart = useCallback(() => {
-    if (timeline) sound.playIntro(timeline.speedAt)
-  }, [timeline])
+    sound.playIntro(introTimeline.speedAt)
+  }, [])
 
   const fallBackToLite = useCallback(() => {
     sound.stopIntro()
@@ -234,9 +219,9 @@ export default function IntroExperience({ onDone }) {
     if (phase === 'playing' && mode === 'lite') sound.playLiteIntro()
   }, [phase, mode])
 
-  // Safety net: if the 3D scene has not started within 6 s, use the lite intro.
+  // Safety net: if the frame sequence has not started within 6 s, use the lite intro.
   useEffect(() => {
-    if (phase !== 'playing' || mode !== '3d') return
+    if (phase !== 'playing' || mode !== 'frames') return
     const id = setTimeout(() => {
       if (clock.start == null) fallBackToLite()
     }, 6000)
@@ -260,20 +245,22 @@ export default function IntroExperience({ onDone }) {
 
           {phase === 'playing' && (
             <>
-              {mode === '3d' ? (
-                <ErrorBoundary onError={fallBackToLite} fallback={null}>
-                  <Suspense fallback={null}>
-                    <div className="absolute inset-0">
-                      <JourneyScene
-                        clock={clock}
-                        onStart={onSceneStart}
-                        quality={profile.tier === 'high' ? 'high' : 'low'}
-                        portrait={portrait}
-                        onError={fallBackToLite}
-                      />
-                    </div>
-                  </Suspense>
-                  <HUD clock={clock} timeline={timeline} onFinish={finish} />
+              {mode === 'frames' ? (
+                <ErrorBoundary name="IntroFrames" onError={fallBackToLite} fallback={null}>
+                  {/* Chandransh : scene1b ke 96 WebP frames time-mode mein play karte hain. */}
+                  <FrameSequenceCanvas
+                    name="intro"
+                    basePath="/frames/scene1b"
+                    frameCount={96}
+                    poster="/frames/scene1b/f_001.webp"
+                    mode="time"
+                    duration={introTimeline.INTRO_DURATION}
+                    clock={clock}
+                    onStart={onSceneStart}
+                    onError={fallBackToLite}
+                    className="absolute inset-0 h-full w-full"
+                  />
+                  <HUD clock={clock} timeline={introTimeline} onFinish={finish} />
                 </ErrorBoundary>
               ) : (
                 <IntroLite onEnd={finish} />

@@ -12,7 +12,7 @@
  * Devices without WebGL (or 'lite' ones) get a still photograph of the
  * same scene. Reduced motion: the settled view, no entrance, no parallax.
  */
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { createTimeline, stagger } from 'animejs'
 import { CalendarDays, Coins, MapPin, Radio } from '../shared/CraftIcons'
@@ -23,20 +23,19 @@ import RoyalButton from '../shared/RoyalButton'
 import Pending from '../shared/Pending'
 import { BrassCorner } from '../shared/Ornament'
 import ErrorBoundary from '../shared/ErrorBoundary'
+import FrameSequenceCanvas from '../shared/FrameSequenceCanvas'
 import { getDeviceProfile } from '../../hooks/useDeviceTier'
 
-const PalaceCourtyard = lazy(() => import('../../three/scenes/PalaceCourtyard'))
+const HERO_POSTER = '/frames/scene2/f_001.webp'
 
-// Chandransh : Missing /hero-poster.jpg 404 hatane ke liye pure CSS royal backdrop fallback banaya hai.
+// Chandransh : Lite ya error fallback par crisp courtyard frame render karte hain.
 function HeroFallbackBackdrop() {
   return (
-    <div
-      aria-hidden
-      className="absolute inset-0"
-      style={{
-        background:
-          'radial-gradient(65% 45% at 50% 34%, rgba(205,150,72,0.22), rgba(74,16,27,0.28) 45%, #120b08 85%)',
-      }}
+    <img
+      src={HERO_POSTER}
+      alt=""
+      className="absolute inset-0 h-full w-full object-cover"
+      fetchPriority="high"
     />
   )
 }
@@ -149,8 +148,8 @@ function Plaque({ facts }) {
 function useSceneMode() {
   return useMemo(() => {
     const p = getDeviceProfile()
-    const webgl = p.webgl !== false && p.tier !== 'lite'
-    return { webgl, still: p.reducedMotion, quality: p.tier === 'high' ? 'high' : 'low' }
+    const animated = p.tier !== 'lite' && !p.reducedMotion
+    return { animated, still: p.reducedMotion }
   }, [])
 }
 
@@ -163,12 +162,9 @@ export default function Hero({ ready }) {
   const lift = useTransform(scrollYProgress, [0, 1], ['0%', '-12%'])
 
   const mode = useSceneMode()
-  // The scene reads this every frame; the entrance timeline animates it.
-  const reveal = useRef({ arch: mode.still ? 1 : 0, seal: mode.still ? 1 : 0, still: mode.still }).current
-  const [sceneReady, setSceneReady] = useState(!mode.webgl)
+  const [sceneReady, setSceneReady] = useState(!mode.animated)
   const onSceneReady = useCallback(() => setSceneReady(true), [])
-  // Mount the 3D scene once the intro has handed over (it has its own WebGL scene).
-  const mountScene = mode.webgl && ready
+  const mountScene = mode.animated && ready
 
   // If the scene is slow to arrive, do not hold the words back for it.
   const [timedOut, setTimedOut] = useState(false)
@@ -186,8 +182,6 @@ export default function Hero({ ready }) {
     const q = (s) => root.querySelectorAll(s)
     if (mode.still) {
       q('[data-enter],[data-l]').forEach((el) => (el.style.opacity = '1'))
-      reveal.arch = 1
-      reveal.seal = 1
       return
     }
     let tl
@@ -199,9 +193,7 @@ export default function Hero({ ready }) {
       .then(() => {
         if (cancelled) return
         tl = createTimeline({ defaults: { ease: 'outExpo' } })
-          .add(reveal, { arch: [reveal.arch, 1], duration: 3000, ease: 'inOutSine' }, 0)
-          .add(reveal, { seal: [0, 1], duration: 1800, ease: 'outCubic' }, 1100)
-          .add(q('[data-enter="kicker"]'), { opacity: [0, 1], translateY: [10, 0], duration: 1100 }, 1300)
+          .add(q('[data-enter="kicker"]'), { opacity: [0, 1], translateY: [10, 0], duration: 1100 }, 200)
           .add(
             q('[data-l]'),
             {
@@ -211,19 +203,19 @@ export default function Hero({ ready }) {
               duration: 1500,
               delay: stagger(65, { from: 'center' }),
             },
-            1450,
+            350,
           )
-          .add(q('[data-enter="rule"]'), { opacity: [0, 1], scaleX: [0, 1], duration: 1400 }, 2100)
-          .add(q('[data-enter="words"]'), { opacity: [0, 1], translateY: [14, 0], duration: 1200, delay: stagger(140) }, 2250)
-          .add(q('[data-enter="actions"]'), { opacity: [0, 1], translateY: [16, 0], duration: 1100 }, 2700)
-          .add(q('[data-enter="plaque"]'), { opacity: [0, 1], translateY: [22, 0], duration: 1300 }, 2950)
-          .add(q('[data-enter="cue"]'), { opacity: [0, 1], duration: 900 }, 3500)
+          .add(q('[data-enter="rule"]'), { opacity: [0, 1], scaleX: [0, 1], duration: 1400 }, 950)
+          .add(q('[data-enter="words"]'), { opacity: [0, 1], translateY: [14, 0], duration: 1200, delay: stagger(140) }, 1100)
+          .add(q('[data-enter="actions"]'), { opacity: [0, 1], translateY: [16, 0], duration: 1100 }, 1550)
+          .add(q('[data-enter="plaque"]'), { opacity: [0, 1], translateY: [22, 0], duration: 1300 }, 1800)
+          .add(q('[data-enter="cue"]'), { opacity: [0, 1], duration: 900 }, 2350)
       })
     return () => {
       cancelled = true
       tl?.revert()
     }
-  }, [go, mode.still, reveal])
+  }, [go, mode.still])
 
   const d = eventConfig.dates
   const reg = registrationState()
@@ -244,19 +236,20 @@ export default function Hero({ ready }) {
     >
       {/* the palace */}
       <div className="absolute inset-0" aria-hidden>
-        {!mode.webgl && <HeroFallbackBackdrop />}
+        {!mode.animated && <HeroFallbackBackdrop />}
         {mountScene && (
-          <ErrorBoundary name="PalaceCourtyard" fallback={<HeroFallbackBackdrop />}>
-            <Suspense fallback={<HeroFallbackBackdrop />}>
-              <PalaceCourtyard
-                reveal={reveal}
-                scroll={scrollYProgress}
-                quality={mode.quality}
-                still={mode.still}
-                onReady={onSceneReady}
-                className="absolute inset-0"
-              />
-            </Suspense>
+          <ErrorBoundary name="HeroFrames" fallback={<HeroFallbackBackdrop />}>
+            {/* Chandransh : scene2 ke 240 WebP frames scroll up/down ke saath smoothly flow karte hain. */}
+            <FrameSequenceCanvas
+              name="hero"
+              basePath="/frames/scene2"
+              frameCount={240}
+              poster={HERO_POSTER}
+              mode="scroll"
+              progress={scrollYProgress}
+              onReady={onSceneReady}
+              className="absolute inset-0 h-full w-full"
+            />
           </ErrorBoundary>
         )}
       </div>

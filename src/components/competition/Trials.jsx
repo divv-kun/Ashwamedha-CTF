@@ -12,9 +12,10 @@
  * every stage laid out below. No WebGL (or a 'lite' device): the same
  * layout with drawn lamps.
  */
-import { lazy, Suspense, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion'
 import ErrorBoundary from '../shared/ErrorBoundary'
+import FrameSequenceCanvas from '../shared/FrameSequenceCanvas'
 import SectionHeading from '../shared/SectionHeading'
 import Pending from '../shared/Pending'
 import { competitionConfig } from '../../config/competitionConfig'
@@ -22,9 +23,9 @@ import { eventConfig } from '../../config/eventConfig'
 import { useNextMilestone } from '../../hooks/useCountdown'
 import { getDeviceProfile } from '../../hooks/useDeviceTier'
 import { formatEventDate } from '../../utils/links'
-import { FINALE, IGNITE_LEAD, progressAt, stageAt } from '../../three/scenes/diyaTimeline'
+import { FINALE, IGNITE_LEAD, progressAt, stageAt } from '../../config/diyaTimeline'
 
-const DiyaPathway = lazy(() => import('../../three/scenes/DiyaPathway'))
+const TRIALS_POSTER = '/frames/scene3/f_096.webp'
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V']
 const dateOf = (key) => formatEventDate(eventConfig.dates[key])
@@ -111,7 +112,7 @@ function LampIndex({ lit, active, onGo }) {
 
 /* ───────────── the walk ───────────── */
 
-function PinnedCorridor({ next, quality }) {
+function PinnedCorridor({ next }) {
   const track = useRef(null)
   const { scrollYProgress } = useScroll({ target: track, offset: ['start start', 'end end'] })
   const [state, setState] = useState({ active: 0, lit: -1, finale: false, hint: true })
@@ -143,10 +144,17 @@ function PinnedCorridor({ next, quality }) {
       <div className="sticky top-0 h-svh overflow-hidden">
         {/* the corridor: full bleed on desktop, the upper part of the screen on phones */}
         <div className="absolute inset-x-0 top-0 h-[50%] md:h-full">
-          <ErrorBoundary name="DiyaPathway" fallback={<div className="h-full w-full bg-[#140d0b]" />}>
-            <Suspense fallback={<div className="h-full w-full bg-[#140d0b]" />}>
-              <DiyaPathway progress={scrollYProgress} quality={quality} className="h-full w-full" />
-            </Suspense>
+          <ErrorBoundary name="TrialsFrames" fallback={<img src={TRIALS_POSTER} alt="" className="h-full w-full object-cover" />}>
+            {/* Chandransh : scene3 ke 96 WebP frames scroll up/down ke saath smoothly scrub hote hain. */}
+            <FrameSequenceCanvas
+              name="trials"
+              basePath="/frames/scene3"
+              frameCount={96}
+              poster="/frames/scene3/f_001.webp"
+              mode="scroll"
+              progress={scrollYProgress}
+              className="h-full w-full"
+            />
           </ErrorBoundary>
           {/* soften the edges into the page */}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-charcoal to-transparent" aria-hidden />
@@ -250,16 +258,12 @@ function DiyaGlyph({ lit = true, still }) {
   )
 }
 
-function StillCorridor({ next, webgl, reduce }) {
+function StillCorridor({ next, showVisual, reduce }) {
   return (
     <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-      {webgl && (
+      {showVisual && (
         <div className="relative mb-12 h-[clamp(280px,52svh,560px)] overflow-hidden">
-          <ErrorBoundary name="DiyaPathwayStill" fallback={<div className="h-full w-full bg-[#140d0b]" />}>
-            <Suspense fallback={<div className="h-full w-full bg-[#140d0b]" />}>
-              <DiyaPathway still quality="low" className="h-full w-full" />
-            </Suspense>
-          </ErrorBoundary>
+          <img src={TRIALS_POSTER} alt="" className="h-full w-full object-cover" loading="lazy" />
           <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-linear-to-b from-charcoal to-transparent" aria-hidden />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-charcoal to-transparent" aria-hidden />
         </div>
@@ -267,7 +271,7 @@ function StillCorridor({ next, webgl, reduce }) {
       <ol className="grid gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
         {STAGES.map((s, i) => (
           <li key={s.key} className="flex gap-5" aria-current={next?.key === s.key ? 'step' : undefined}>
-            {!webgl && <DiyaGlyph still={reduce} />}
+            {!showVisual && <DiyaGlyph still={reduce} />}
             <StageText s={s} i={i} next={next} />
           </li>
         ))}
@@ -282,8 +286,7 @@ export default function Trials() {
   const reduceFm = useReducedMotion()
   const profile = useMemo(getDeviceProfile, [])
   const reduce = reduceFm || profile.reducedMotion
-  const webgl = profile.webgl !== false && profile.tier !== 'lite'
-  const pinned = webgl && !reduce
+  const pinned = profile.tier !== 'lite' && !reduce
   const next = useNextMilestone(STAGES)?.milestone
 
   return (
@@ -300,7 +303,7 @@ export default function Trials() {
 
       {pinned ? (
         <>
-          <PinnedCorridor next={next} quality={profile.tier === 'high' ? 'high' : 'low'} />
+          <PinnedCorridor next={next} />
           {/* the walk shows one stage at a time; assistive tech gets all five at once */}
           <ol className="sr-only">
             {STAGES.map((s, i) => (
@@ -311,8 +314,8 @@ export default function Trials() {
           </ol>
         </>
       ) : (
-        /* Chandransh : Reduced motion par Three.js download aur mount avoid karte hain. */
-        <StillCorridor next={next} webgl={webgl && !reduce} reduce={reduce} />
+        /* Chandransh : Reduced motion ya lite par static poster dikhate hain. */
+        <StillCorridor next={next} showVisual={!reduce} reduce={reduce} />
       )}
     </section>
   )
