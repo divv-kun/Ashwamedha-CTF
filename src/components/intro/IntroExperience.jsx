@@ -11,7 +11,7 @@
  * into the site.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
 import { Volume2, VolumeX, SkipForward } from '../shared/CraftIcons'
 import { useSound } from '../../audio/SoundContext'
 import { sound } from '../../audio/soundEngine'
@@ -24,42 +24,33 @@ import IntroLite from './IntroLite'
 import { eventConfig } from '../../config/eventConfig'
 import * as introTimeline from '../../config/introTimeline'
 
-function HUD({ clock, timeline, onFinish }) {
+function HUD({ progress, timeline, onFinish }) {
   const [caption, setCaption] = useState(-1)
+  const [showCue, setShowCue] = useState(true)
   const bar = useRef(null)
   const flash = useRef(null)
+  const finished = useRef(false)
 
-  useEffect(() => {
-    if (!timeline) return
-    let raf
-    let current = -1
-    let finished = false
-    const loop = () => {
-      const t = clock.start == null ? 0 : (performance.now() - clock.start) / 1000
-      const idx = timeline.CAPTIONS.findIndex((c) => t >= c.from && t < c.to)
-      if (idx !== current) {
-        current = idx
-        setCaption(idx)
-      }
-      if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, t / timeline.INTRO_DURATION)})`
-      if (flash.current) flash.current.style.opacity = String(timeline.flashLevel(t))
-      if (t >= timeline.INTRO_DURATION && !finished) {
-        finished = true
-        onFinish()
-        return
-      }
-      raf = requestAnimationFrame(loop)
+  // Chandransh : Scroll progress (0..1) ke hisaab se captions, progress bar aur golden flash chalate hain.
+  useMotionValueEvent(progress, 'change', (p) => {
+    const t = p * timeline.INTRO_DURATION
+    const idx = timeline.CAPTIONS.findIndex((c) => t >= c.from && t < c.to)
+    setCaption((prev) => (prev === idx ? prev : idx))
+    setShowCue(p < 0.08)
+    if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, Math.max(0, p))})`
+    if (flash.current) flash.current.style.opacity = String(timeline.flashLevel(t))
+    if (p >= 0.97 && !finished.current) {
+      finished.current = true
+      onFinish()
     }
-    raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
-  }, [clock, timeline, onFinish])
+  })
 
   const c = timeline?.CAPTIONS[caption]
   return (
     <>
       {/* cinematic letterbox */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[7vh] bg-linear-to-b from-black/80 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[12vh] bg-linear-to-t from-black/80 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[7svh] bg-linear-to-b from-black/80 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[14svh] bg-linear-to-t from-black/80 to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 top-[16%] px-6" aria-live="polite">
         <AnimatePresence mode="wait">
           {c && (
@@ -74,6 +65,13 @@ function HUD({ clock, timeline, onFinish }) {
           )}
         </AnimatePresence>
       </div>
+      <motion.p
+        animate={{ opacity: showCue ? 1 : 0 }}
+        transition={{ duration: 0.4 }}
+        className="pointer-events-none absolute inset-x-0 bottom-7 text-center font-sans text-[11px] tracking-[0.28em] text-gold-warm/90 uppercase"
+      >
+        Scroll to ride through the gates ↓
+      </motion.p>
       <div className="absolute inset-x-0 bottom-0 h-px bg-white/10">
         <div ref={bar} className="h-full origin-left bg-gold" style={{ transform: 'scaleX(0)' }} />
       </div>
@@ -169,11 +167,45 @@ function GateScreen({ onBegin, onSkip }) {
   )
 }
 
+function ScrollIntroStage({ onReady, onError, onFinish }) {
+  const scrollBox = useRef(null)
+  const { scrollYProgress } = useScroll({ container: scrollBox })
+
+  useEffect(() => {
+    scrollBox.current?.focus({ preventScroll: true })
+  }, [])
+
+  return (
+    <div
+      ref={scrollBox}
+      tabIndex={-1}
+      className="h-svh w-full overflow-y-auto overscroll-none outline-none"
+    >
+      {/* Chandransh : 360svh track ke andar scroll karne se 96 intro frames up/down scrub hote hain. */}
+      <div className="relative h-[360svh]">
+        <div className="sticky top-0 h-svh w-full overflow-hidden">
+          <FrameSequenceCanvas
+            name="intro"
+            basePath="/frames/scene1b"
+            frameCount={96}
+            poster="/frames/scene1b/f_001.webp"
+            mode="scroll"
+            progress={scrollYProgress}
+            onReady={onReady}
+            onError={onError}
+            className="absolute inset-0 h-full w-full"
+          />
+          <HUD progress={scrollYProgress} timeline={introTimeline} onFinish={onFinish} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function IntroExperience({ onDone }) {
   const profile = getDeviceProfile()
   const [phase, setPhase] = useState('gate') // gate | playing | leaving
   const [mode, setMode] = useState(profile.tier === 'lite' ? 'lite' : 'frames')
-  const clock = useRef({ start: null }).current
   const { muted, toggle } = useSound()
 
   useEffect(() => {
@@ -219,15 +251,6 @@ export default function IntroExperience({ onDone }) {
     if (phase === 'playing' && mode === 'lite') sound.playLiteIntro()
   }, [phase, mode])
 
-  // Safety net: if the frame sequence has not started within 6 s, use the lite intro.
-  useEffect(() => {
-    if (phase !== 'playing' || mode !== 'frames') return
-    const id = setTimeout(() => {
-      if (clock.start == null) fallBackToLite()
-    }, 6000)
-    return () => clearTimeout(id)
-  }, [phase, mode, clock, fallBackToLite])
-
   return (
     <AnimatePresence onExitComplete={onDone}>
       {phase !== 'leaving' && (
@@ -247,20 +270,11 @@ export default function IntroExperience({ onDone }) {
             <>
               {mode === 'frames' ? (
                 <ErrorBoundary name="IntroFrames" onError={fallBackToLite} fallback={null}>
-                  {/* Chandransh : scene1b ke 96 WebP frames time-mode mein play karte hain. */}
-                  <FrameSequenceCanvas
-                    name="intro"
-                    basePath="/frames/scene1b"
-                    frameCount={96}
-                    poster="/frames/scene1b/f_001.webp"
-                    mode="time"
-                    duration={introTimeline.INTRO_DURATION}
-                    clock={clock}
-                    onStart={onSceneStart}
+                  <ScrollIntroStage
+                    onReady={onSceneStart}
                     onError={fallBackToLite}
-                    className="absolute inset-0 h-full w-full"
+                    onFinish={finish}
                   />
-                  <HUD clock={clock} timeline={introTimeline} onFinish={finish} />
                 </ErrorBoundary>
               ) : (
                 <IntroLite onEnd={finish} />
