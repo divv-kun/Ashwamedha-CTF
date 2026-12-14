@@ -1,49 +1,100 @@
-/* The treasury hall: dressed sandstone in courses, warmer than the corridor. */
-.treasury-wall {
-  background:
-    linear-gradient(180deg, transparent 0, rgba(23, 20, 17, 0) 18%),
-    repeating-linear-gradient(180deg, transparent 0 63px, rgba(0, 0, 0, 0.32) 63px 64px, rgba(255, 226, 180, 0.05) 64px 65px),
-    linear-gradient(180deg, rgba(92, 66, 42, 0.36), rgba(60, 43, 28, 0.3));
-  mask-image: linear-gradient(180deg, transparent, black 16%, black 92%, transparent);
-}
+/* ── The Chakravartin's Treasury ── */
 
-/* An engraved sandstone lintel with a brass inlay and carved end blocks. */
-.treasury-lintel {
+/* Carved stone border: a bevelled sandstone frame with a repeating lotus-and-lozenge frieze. */
+.treasury-border {
+  position: relative;
+  padding: 14px;
   background:
-    radial-gradient(80% 120% at 50% 0%, rgba(255, 214, 160, 0.09), transparent 70%),
-    linear-gradient(180deg, #3d2e21, #2a1f16);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M14 2 L20 7 L14 12 L8 7 Z' fill='none' stroke='%23c9a45c' stroke-opacity='.45'/%3E%3Ccircle cx='0' cy='7' r='1.6' fill='%23c9a45c' fill-opacity='.4'/%3E%3Ccircle cx='28' cy='7' r='1.6' fill='%23c9a45c' fill-opacity='.4'/%3E%3C/svg%3E") 0 0 / 28px 14px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M14 2 L20 7 L14 12 L8 7 Z' fill='none' stroke='%23c9a45c' stroke-opacity='.45'/%3E%3Ccircle cx='0' cy='7' r='1.6' fill='%23c9a45c' fill-opacity='.4'/%3E%3Ccircle cx='28' cy='7' r='1.6' fill='%23c9a45c' fill-opacity='.4'/%3E%3C/svg%3E") 0 100% / 28px 14px repeat-x,
+    linear-gradient(160deg, #4a3828 0%, #33261b 55%, #271c14 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 228, 186, 0.16),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.6),
-    inset 0 0 0 6px rgba(20, 13, 8, 0.35),
-    inset 0 0 0 7px rgba(176, 141, 79, 0.32),
-    0 24px 40px -24px rgba(0, 0, 0, 0.9);
+    inset 1px 1px 0 rgba(255, 228, 186, 0.16),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.6),
+    0 40px 70px -40px rgba(0, 0, 0, 0.9);
 }
-.treasury-lintel::before,
-.treasury-lintel::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  width: 14px;
-  height: 14px;
-  translate: 0 -50%;
-  rotate: 45deg;
-  border: 1px solid rgba(194, 160, 101, 0.55);
-  background: #2a1f16;
-}
-.treasury-lintel::before {
-  left: -7px;
-}
-.treasury-lintel::after {
-  right: -7px;
+@media (max-width: 639px) {
+  .treasury-border {
+    padding: 10px;
+  }
 }
 
-/* Hovering a vault lifts its treasure toward the visitor. */
-.vault-treasure {
-  transition: transform 0.7s var(--ease-royal);
+/* The chamber within: deep burgundy sandstone, warmer where the lamp falls. */
+.treasury-chamber {
+  background:
+    radial-gradient(60% 45% at 50% 52%, rgba(214, 160, 90, 0.12), transparent 70%),
+    radial-gradient(90% 70% at 50% 0%, rgba(120, 30, 46, 0.45), transparent 70%),
+    repeating-linear-gradient(180deg, transparent 0 71px, rgba(0, 0, 0, 0.22) 71px 72px, rgba(255, 220, 180, 0.03) 72px 73px),
+    linear-gradient(180deg, #3a121b 0%, #2a0d14 60%, #1e0a0e 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(201, 164, 92, 0.35),
+    inset 0 0 0 7px rgba(20, 8, 6, 0.5),
+    inset 0 0 0 8px rgba(201, 164, 92, 0.2),
+    inset 0 30px 60px -20px rgba(0, 0, 0, 0.7);
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .vault:is(:hover, :focus-within) .vault-treasure {
-    transform: translateY(-8px);
+
+/* The heading, engraved in cast metal. */
+.treasury-title {
+  letter-spacing: 0.08em;
+  background: linear-gradient(180deg, #f6ead0 0%, #e2c88f 30%, #b99050 50%, #8a6630 52%, #c49d5c 78%, #e8d1a0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 1px rgba(20, 8, 4, 0.9));
+}
+
+/* The aura turns once every six minutes, only while on screen. */
+.mandala-aura {
+  animation: spin 360s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+.treasure-mandala[data-visible] .mandala-aura {
+  animation-play-state: running;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mandala-aura {
+    animation: none;
   }
+}
+
+/* Selectors: engraved stone keys that light like the ring they open. */
+.treasure-key {
+  background: linear-gradient(180deg, rgba(255, 228, 186, 0.04), rgba(0, 0, 0, 0.2));
+  box-shadow:
+    inset 0 0 0 1px rgba(201, 164, 92, 0.22),
+    inset 0 1px 0 rgba(255, 228, 186, 0.06);
+  transition:
+    box-shadow 0.4s var(--ease-royal),
+    background-color 0.4s;
+}
+.treasure-key:hover,
+.treasure-key[aria-pressed='true'] {
+  background-color: rgba(201, 164, 92, 0.08);
+  box-shadow:
+    inset 0 0 0 1px rgba(214, 180, 110, 0.6),
+    inset 0 1px 0 rgba(255, 228, 186, 0.12),
+    0 0 22px -6px rgba(255, 200, 120, 0.35);
+}
+
+/* The account's numeral, in a ruled rubric seal; ruby for first place. */
+.account-seal {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 999px;
+  font-size: 1.25rem;
+  color: #7a2620;
+  border: 1px solid rgba(122, 38, 32, 0.5);
+  box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0), inset 0 0 0 5px rgba(122, 38, 32, 0.25);
+}
+.account-seal.is-ruby {
+  color: #f6e2b0;
+  border-color: #c9a45c;
+  background: radial-gradient(circle at 38% 32%, #ff9aa6, #c0213a 40%, #6e0a1c 85%);
+  box-shadow:
+    0 0 0 3px #b8954f,
+    0 0 0 4px rgba(60, 36, 18, 0.5),
+    0 6px 14px -4px rgba(80, 10, 20, 0.6);
 }
