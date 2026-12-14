@@ -7,7 +7,6 @@
  */
 import { useEffect, useRef } from 'react'
 import { animate } from 'animejs'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import SectionHeading from '../shared/SectionHeading'
 import Reveal from '../shared/Reveal'
 import Pending from '../shared/Pending'
@@ -60,42 +59,10 @@ function Stat({ value, label }) {
 
 /* ───────────── Ink on vellum ───────────── */
 
-// Ink lands thin and warm, then darkens as it dries. No light, no glow.
-const WET = 'rgba(122, 84, 50, 0.55)'
-
-/**
- * One word written in ink as scroll passes through [from, to]: it soaks in
- * (opacity), bleeds a little at the edges, then dries to its full colour.
- */
-function InkWord({ progress, from, to, dry, children }) {
-  const span = to - from
-  const opacity = useTransform(progress, [from, from + span * 0.45], [0, 1])
-  const color = useTransform(progress, [from + span * 0.2, to + span * 0.6], [WET, dry])
-  const bleed = useTransform(progress, [from, to + span * 0.4], [1.6, 0])
-  const textShadow = useTransform(bleed, (b) => (b < 0.05 ? 'none' : `0 0 ${b.toFixed(2)}px rgba(70, 42, 20, ${(b / 3).toFixed(2)})`))
-  return <motion.span style={{ opacity, color, textShadow }}>{children}</motion.span>
-}
-
-/** Splits text into words and spreads their writing across [start, end] of the scroll progress. */
-function InkWords({ text, progress, start, end, dry, reduce }) {
-  if (reduce) return <span style={{ color: dry }}>{text}</span>
-  const words = text.split(' ')
-  const step = (end - start) / words.length
-  return words.map((w, i) => (
-    <span key={i}>
-      <InkWord progress={progress} from={start + i * step} to={start + (i + 1.8) * step} dry={dry}>
-        {w}
-      </InkWord>
-      {i < words.length - 1 ? ' ' : ''}
-    </span>
-  ))
-}
-
 /** Illuminated initial: a maroon ground in a gilt border with a climbing vine. */
-function Initial({ letter, style }) {
+function Initial({ letter }) {
   return (
-    <motion.span
-      style={style}
+    <span
       className="relative float-left mt-1.5 mr-4 mb-1 block h-[5.4rem] w-[5.4rem] sm:h-[6.6rem] sm:w-[6.6rem]"
     >
       <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden>
@@ -124,7 +91,7 @@ function Initial({ letter, style }) {
       <span className="absolute inset-0 grid place-items-center pt-1 font-display text-[3.6rem] leading-none text-[#e2cc98] sm:text-[4.4rem]">
         {letter}
       </span>
-    </motion.span>
+    </span>
   )
 }
 
@@ -134,40 +101,26 @@ const PASSAGE = [
   'Enter the arena. Decode the mysteries. Prove your mastery.',
 ]
 
-// Ink colours: iron-gall black for the text, faded rubric red for the closing line.
-const INK = { body: '#24150c', second: '#3a2616', rubric: '#7a2620' }
-
 function Manuscript() {
-  const ref = useRef(null)
-  const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.55'] })
-  const capOpacity = useTransform(scrollYProgress, [0, 0.07], [0, 1])
-  const w = (i, a, b, dry) => (
-    <InkWords text={PASSAGE[i]} progress={scrollYProgress} start={a} end={b} dry={dry} reduce={reduce} />
-  )
   return (
-    <div ref={ref} className="vellum px-7 py-10 sm:px-12 sm:py-14">
+    <div className="vellum px-7 py-10 sm:px-10 sm:py-12">
       <div className="relative z-[1]">
-        <p className="font-serif text-[1.4rem] leading-[1.55] sm:text-[1.6rem]">
-          <Initial letter="I" style={reduce ? undefined : { opacity: capOpacity }} />
-          {w(0, 0.03, 0.34, INK.body)}
-        </p>
-        <p className="mt-6 font-serif text-[1.15rem] leading-relaxed sm:text-[1.25rem]">
-          {w(1, 0.36, 0.8, INK.second)}
-        </p>
-        <svg viewBox="0 0 120 12" className="mx-auto mt-8 block w-28" aria-hidden fill="none" stroke="#7a2620" strokeOpacity="0.55">
-          <path d="M2 6 H48 M72 6 H118" strokeWidth="0.8" />
-          <path d="M60 1 L65 6 L60 11 L55 6 Z" strokeWidth="1" />
+        <Reveal as="p" y={8} className="flow-root font-serif text-[1.4rem] leading-[1.48]">
+          <Initial letter="I" />{PASSAGE[0]}
+        </Reveal>
+        <Reveal as="p" y={8} delay={0.08} className="mt-5 font-serif text-[1.18rem] leading-relaxed text-[#3a2616]">
+          {PASSAGE[1]}
+        </Reveal>
+        <svg viewBox="0 0 120 12" className="mx-auto mt-7 block w-28" aria-hidden fill="none" stroke="#7a2620">
+          <path d="M2 6 H48 M72 6 H118 M60 1 L65 6 L60 11 L55 6 Z" />
         </svg>
-        <p className="mt-6 text-center font-display text-[clamp(0.95rem,0.9rem+0.25vw,1.05rem)] tracking-[0.22em] uppercase">
-          {w(2, 0.82, 1, INK.rubric)}
-        </p>
+        <Reveal as="p" y={6} className="mt-5 text-center font-display text-[.97rem] tracking-[.13em] text-[#76241c] uppercase">
+          {PASSAGE[2]}
+        </Reveal>
       </div>
     </div>
   )
 }
-
-/* ───────────── The mounting frame ───────────── */
 
 function Crest({ inscription }) {
   return (
@@ -246,7 +199,7 @@ export default function About() {
         <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.15fr)_minmax(0,1fr)] lg:gap-8 xl:gap-12">
           {/* centre: the mounted manuscript */}
           <div className="audience-mount lg:order-2">
-            <Reveal>
+            <Reveal y={10}>
               <Crest inscription="ज्ञानं शक्तिः" />
               <div className="audience-scroll">
                 <Pilaster />
