@@ -179,7 +179,7 @@ function ScrollIntroStage({ onReady, onError, onFinish }) {
     <div
       ref={scrollBox}
       tabIndex={-1}
-      className="h-svh w-full overflow-y-auto overscroll-none outline-none"
+      className="h-svh w-full overflow-y-auto overscroll-none outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {/* Chandransh : 360svh track ke andar scroll karne se 96 intro frames up/down scrub hote hain. */}
       <div className="relative h-[360svh]">
