@@ -51,6 +51,9 @@ coverage/
 # Temporary files
 *.tmp
 .cache/
+# Raw media reference assets (extracted frames live in public/frames/)
+assets-ref/
+
 # Local dev tooling & generated workspace files
 .agent/
 .agents/
@@ -61,6 +64,8 @@ ACTION_LOG.md
 AGENTS.md
 CLAUDE.md
 DECISION.md
+assets-ref/
+.venv/
 FLOW.md
 GEMINI.md
 PROJECT_BRAIN.md
