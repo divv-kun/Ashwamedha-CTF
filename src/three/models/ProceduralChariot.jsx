@@ -1,171 +1,322 @@
-/**
- * Placeholder royal ratha: spoked wheels, carved railings, golden dome
- * canopy, pole and yoke. Origin on the ground beneath the axle, facing −Z.
- */
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Vector3, Quaternion } from 'three'
-
-const GOLD = { color: '#c9a45c', roughness: 0.25, metalness: 0.92 }
-const WOOD = { color: '#4a2a17', roughness: 0.75, metalness: 0.05 }
-const MAROON = { color: '#5b1322', roughness: 0.7, metalness: 0.05 }
-const WHEEL_R = 0.92
-
-function Wheel({ spinRef, x }) {
-  return (
-    <group position={[x, WHEEL_R, 0]} rotation={[0, Math.PI / 2, 0]}>
-      <group ref={spinRef}>
-        <mesh castShadow>
-          <torusGeometry args={[WHEEL_R - 0.05, 0.07, 10, 40]} />
-          <meshStandardMaterial {...GOLD} />
-        </mesh>
-        <mesh>
-          <torusGeometry args={[WHEEL_R - 0.17, 0.035, 6, 36]} />
-          <meshStandardMaterial {...WOOD} />
-        </mesh>
-        {Array.from({ length: 12 }, (_, i) => (
-          <mesh key={i} rotation={[0, 0, (i / 12) * Math.PI * 2]} position={[0, 0, 0]}>
-            <boxGeometry args={[0.045, WHEEL_R * 1.8, 0.045]} />
-            <meshStandardMaterial {...WOOD} />
-          </mesh>
-        ))}
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.15, 0.15, 0.3, 14]} />
-          <meshStandardMaterial {...GOLD} />
-        </mesh>
-      </group>
-    </group>
-  )
+import * as T from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+const pi = Math.PI
+function finishMap(cloth) {
+  const c = document.createElement('canvas')
+  c.width = c.height = 512
+  const ctx = c.getContext('2d')
+  ctx.fillStyle = cloth ? '#740e29' : '#662f19'
+  ctx.fillRect(0, 0, 512, 512)
+  for (let i = 0; i < 1400; i++) {
+    const y = Math.random() * 512
+    ctx.strokeStyle = i % 2 ? '#ffb87524' : '#20031235'
+    ctx.beginPath()
+    for (let x = 0; x <= 512; x += 8)
+      ctx.lineTo(x, y + (cloth ? 0 : Math.sin((x * pi) / 128 + y * 0.03) * 4 + Math.sin((x * pi) / 64) * 1.2))
+    ctx.stroke()
+  }
+  if (cloth) {
+    ctx.strokeStyle = '#daa353'
+    ctx.lineWidth = 4
+    for (let y of [18, 30, 482, 494]) ctx.strokeRect(0, y, 512, 1)
+    for (let x = 32; x < 512; x += 64)
+      for (let y of [70, 442]) {
+        ctx.beginPath()
+        ctx.moveTo(x - 30, y)
+        ctx.lineTo(x, y - 32)
+        ctx.lineTo(x + 30, y)
+        ctx.lineTo(x, y + 32)
+        ctx.closePath()
+        ctx.stroke()
+      }
+  }
+  const map = new T.CanvasTexture(c)
+  map.colorSpace = T.SRGBColorSpace
+  map.wrapS = map.wrapT = T.RepeatWrapping
+  return map
 }
-
-/** Cylinder spanning two points. */
-function Beam({ from, to, r = 0.06, mat = WOOD }) {
-  const { pos, quat, len } = useMemo(() => {
-    const a = new Vector3(...from)
-    const b = new Vector3(...to)
-    const dir = b.clone().sub(a)
-    const q = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), dir.clone().normalize())
-    return { pos: a.add(b).multiplyScalar(0.5), quat: q, len: dir.length() }
-  }, [from, to])
-  return (
-    <mesh position={pos} quaternion={quat} castShadow>
-      <cylinderGeometry args={[r, r, len, 10]} />
-      <meshStandardMaterial {...mat} />
-    </mesh>
+// Batch the joinery, turned profiles and relief work once per material.
+function carriage() {
+  const wood = finishMap(false),
+    silk = finishMap(true)
+  const mats = [
+    { map: wood, roughness: 0.46, bumpMap: wood, bumpScale: 0.008 },
+    { color: 0xd5a253, metalness: 0.67, roughness: 0.36 },
+    { map: silk, roughness: 0.82, side: T.DoubleSide },
+    { color: 0x34190f, roughness: 0.62 },
+  ].map((m) => new T.MeshStandardMaterial(m))
+  let parts = mats.map(() => [])
+  function add(i, g, x = 0, y = 0, z = 0) {
+    parts[i].push((g.index ? g.toNonIndexed() : g).translate(x, y, z))
+  }
+  function batch() {
+    const result = parts.map((gs) => (gs.length ? mergeGeometries(gs) : null))
+    parts = mats.map(() => [])
+    return result
+  }
+  const turn = (pts, n = 32) =>
+    new T.LatheGeometry(
+      pts.map((p) => new T.Vector2(...p)),
+      n,
+    )
+  const rail = (points, r) =>
+    new T.TubeGeometry(new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p))), 24, r, 7)
+  const box = (w, h, d) => new RoundedBoxGeometry(w, h, d, 2, 0.045)
+  // Wheel is built in the YZ plane, around the axle.
+  add(
+    0,
+    turn(
+      [
+        [0.81, -0.075],
+        [0.9, -0.095],
+        [0.94, -0.07],
+        [0.94, 0.07],
+        [0.9, 0.095],
+        [0.81, 0.075],
+        [0.81, -0.075],
+      ],
+      64,
+    ).rotateZ(pi / 2),
   )
-}
-
-const POLE_FROM = [0, 1.05, -0.75]
-const POLE_TO = [0, 1.78, -4.75]
-const YOKE_FROM = [-1.75, 1.86, -4.8]
-const YOKE_TO = [1.75, 1.86, -4.8]
-
-export default function ProceduralChariot({ getSpeed, ...props }) {
-  const left = useRef()
-  const right = useRef()
-  const flag = useRef()
-
-  useFrame((state, dt) => {
-    const v = getSpeed ? getSpeed() : 10
-    const w = (v / WHEEL_R) * Math.min(dt, 0.05)
-    if (left.current) left.current.rotation.z += w
-    if (right.current) right.current.rotation.z += w
-    if (flag.current) {
-      const t = state.clock.elapsedTime
-      flag.current.rotation.y = 0.25 * Math.sin(t * 6) + 0.15
-      flag.current.scale.x = 1 + 0.05 * Math.sin(t * 9)
+  for (const r of [0.82, 0.915]) add(1, new T.TorusGeometry(r, 0.021, 8, 64).rotateY(pi / 2), 0.085)
+  add(1, new T.CylinderGeometry(0.952, 0.952, 0.14, 64, 1, true).rotateZ(pi / 2))
+  add(
+    0,
+    turn([
+      [0, -0.18],
+      [0.15, -0.18],
+      [0.19, 0],
+      [0.15, 0.2],
+      [0, 0.2],
+    ]).rotateZ(-pi / 2),
+  )
+  add(
+    1,
+    turn([
+      [0.16, 0.1],
+      [0.18, 0.15],
+      [0.15, 0.21],
+      [0.09, 0.23],
+      [0.07, 0.28],
+      [0, 0.3],
+    ]).rotateZ(-pi / 2),
+  )
+  for (let i = 0; i < 14; i++) {
+    const a = (i * pi) / 7
+    add(
+      0,
+      turn(
+        [
+          [0.048, 0.13],
+          [0.06, 0.24],
+          [0.036, 0.32],
+          [0.031, 0.7],
+          [0.05, 0.83],
+        ],
+        10,
+      ).rotateX(a),
+    )
+    add(
+      1,
+      turn(
+        [
+          [0.061, 0.23],
+          [0.063, 0.25],
+          [0.05, 0.29],
+        ],
+        10,
+      ).rotateX(a),
+    )
+    add(1, new T.SphereGeometry(0.025, 8, 5), 0.095, 0.87 * Math.cos(a), 0.87 * Math.sin(a))
+  }
+  const wheel = batch()
+  add(3, new T.CylinderGeometry(0.105, 0.105, 2.95, 24).rotateZ(pi / 2), 0, 0.952)
+  add(0, box(2.45, 0.24, 2.55), 0, 1.14)
+  add(2, box(1.96, 0.24, 0.89), 0, 1.56, 0.55)
+  add(0, box(1.95, 0.27, 0.86), 0, 1.36, 0.55)
+  add(2, box(1.95, 0.93, 0.2).rotateX(0.14), 0, 1.99, 1)
+  for (const x of [-1, 1])
+    for (const z of [-1, 1]) {
+      add(
+        0,
+        turn(
+          [
+            [0.13, 1.2],
+            [0.115, 1.85],
+            [0.145, 1.94],
+            [0.08, 2.11],
+            [0.055, 2.9],
+            [0.09, 3.03],
+            [0.17, 3.2],
+          ],
+          12,
+        ),
+        x,
+        0,
+        z,
+      )
+      for (let y of [1.92, 2.08, 2.94, 3.08])
+        add(
+          1,
+          turn(
+            [
+              [0.09, y - 0.04],
+              [0.135, y],
+              [0.09, y + 0.04],
+            ],
+            16,
+          ),
+          x,
+          0,
+          z,
+        )
     }
+  for (let i = 0; i < 4; i++) {
+    const a = (i * pi) / 2
+    function face(m, g) {
+      add(m, g.rotateY(a))
+    }
+    const panel = new T.Shape()
+    panel.moveTo(-1.1, 1.22)
+    panel.lineTo(-1.1, 2.05)
+    panel.bezierCurveTo(-0.6, 1.66, -0.44, 2.18, 0, 2.18)
+    panel.bezierCurveTo(0.44, 2.18, 0.6, 1.66, 1.1, 2.05)
+    panel.lineTo(1.1, 1.22)
+    panel.closePath()
+    face(
+      0,
+      new T.ExtrudeGeometry(panel, {
+        depth: 0.09,
+        bevelThickness: 0.018,
+        bevelSize: 0.018,
+        bevelSegments: 2,
+      }).translate(0, 0, 1.04),
+    )
+    face(
+      1,
+      rail(
+        panel
+          .getPoints(14)
+          .slice(1, -2)
+          .map((p) => [p.x, p.y, 1.15]),
+        0.028,
+      ),
+    )
+    for (let y of [1.16, 1.32, 3.16]) face(1, box(2.47, 0.049, 0.065).translate(0, y, 1.21))
+    for (let j = -2; j <= 2; j++) {
+      const x = j * 0.421,
+        y = 1.63,
+        r = j === 0 ? 0.247 : 0.166
+      face(1, new T.TorusGeometry(r, 0.014, 6, 32).translate(x, y, 1.16))
+      for (let k = 0; k < 8; k++)
+        face(
+          1,
+          new T.SphereGeometry(1, 8, 5)
+            .scale(r * 0.14, r * 0.41, 0.025)
+            .translate(0, r * 0.49, 0)
+            .rotateZ((k * pi) / 4)
+            .translate(x, y, 1.16),
+        )
+    }
+    for (let j = -3; j <= 3; j++) {
+      const x = j * 0.36
+      face(2, new T.CircleGeometry(0.185, 18, pi, pi).translate(x, 3.18, 1.255))
+      face(1, new T.TorusGeometry(0.18, 0.012, 6, 18, pi).rotateZ(pi).translate(x, 3.18, 1.26))
+      face(1, new T.SphereGeometry(0.032, 8, 6).translate(x, 2.975, 1.26))
+    }
+  }
+  add(0, box(2.55, 0.115, 2.55), 0, 3.2)
+  // Square eaves rising into a ribbed, rounded chhatri.
+  const roof = turn(
+    [
+      [1.31, 3.23],
+      [1.34, 3.3],
+      [1.21, 3.36],
+      [1.06, 3.48],
+      [0.97, 3.65],
+      [0.81, 3.82],
+      [0.57, 3.94],
+      [0.25, 4],
+      [0, 4.08],
+    ],
+    96,
+  )
+  const v = roof.attributes.position
+  for (let i = 0; i < v.count; i++) {
+    const a = Math.atan2(v.getZ(i), v.getX(i)),
+      f = (Math.cos(a) ** 8 + Math.sin(a) ** 8) ** (-1 / 8) * (1 + 0.015 * Math.cos(24 * a))
+    v.setXYZ(i, v.getX(i) * f, v.getY(i), v.getZ(i) * f)
+  }
+  roof.computeVertexNormals()
+  add(2, roof)
+  for (let i = 0; i < 96; i += 6) {
+    let points = []
+    for (let k = 0; k < 9; k++) {
+      let n = i * 9 + k
+      points.push([v.getX(n), v.getY(n) + 0.012, v.getZ(n)])
+    }
+    add(1, rail(points, 0.018))
+  }
+  add(
+    1,
+    turn([
+      [0.29, 4],
+      [0.25, 4.08],
+      [0.1, 4.11],
+      [0.15, 4.2],
+      [0.13, 4.3],
+      [0.055, 4.38],
+      [0, 4.62],
+    ]),
+  )
+  for (let s of [-1, 1])
+    add(
+      0,
+      rail(
+        [
+          [s * 0.8, 1.1, -1],
+          [s * 0.69, 0.95, -2],
+          [s * 0.65, 1.15, -3.75],
+        ],
+        0.052,
+      ),
+    )
+  add(1, box(3.4, 0.09, 0.09), 0, 1.15, -3.75)
+  const body = batch()
+  return {
+    wheel,
+    body,
+    mats,
+    dispose() {
+      for (const o of [...wheel, ...body, ...mats, wood, silk]) o?.dispose()
+    },
+  }
+}
+export default function ProceduralChariot({ distance }) {
+  const craft = useMemo(carriage, []),
+    wheels = useRef([])
+  useEffect(() => () => craft.dispose(), [craft])
+  useFrame(() => {
+    const angle = -distance() / 0.952
+    for (let w of wheels.current) if (w) w.rotation.x = angle
   })
-
+  const meshes = (arr) =>
+    arr.map((g, i) => g && <mesh key={i} geometry={g} material={craft.mats[i]} castShadow receiveShadow />)
   return (
-    <group {...props}>
-      <Wheel spinRef={left} x={-1.18} />
-      <Wheel spinRef={right} x={1.18} />
-      <Beam from={[-1.3, WHEEL_R, 0]} to={[1.3, WHEEL_R, 0]} r={0.06} />
-
-      {/* platform */}
-      <mesh position={[0, 1.15, 0]} castShadow receiveShadow>
-        <boxGeometry args={[2.1, 0.18, 1.5]} />
-        <meshStandardMaterial {...WOOD} />
-      </mesh>
-      <mesh position={[0, 1.06, 0]}>
-        <boxGeometry args={[2.16, 0.05, 1.56]} />
-        <meshStandardMaterial {...GOLD} />
-      </mesh>
-
-      {/* carved railings */}
-      {[-1, 1].map((s) => (
-        <group key={s}>
-          <mesh position={[s * 1.02, 1.55, 0.05]} castShadow>
-            <boxGeometry args={[0.07, 0.65, 1.35]} />
-            <meshStandardMaterial {...MAROON} />
-          </mesh>
-          <mesh position={[s * 1.05, 1.88, 0.05]}>
-            <boxGeometry args={[0.1, 0.06, 1.42]} />
-            <meshStandardMaterial {...GOLD} />
-          </mesh>
-          {[-0.45, 0, 0.45].map((z) => (
-            <mesh key={z} position={[s * 1.065, 1.55, z]}>
-              <sphereGeometry args={[0.07, 10, 8]} />
-              <meshStandardMaterial {...GOLD} />
-            </mesh>
-          ))}
+    <group dispose={null}>
+      {meshes(craft.body)}
+      {[-1, 1].map((s, i) => (
+        <group
+          key={s}
+          ref={(el) => (wheels.current[i] = el)}
+          position={[1.41 * s, 0.952, 0]}
+          scale={[s, 1, 1]}
+        >
+          {meshes(craft.wheel)}
         </group>
-      ))}
-      {/* curved front shield */}
-      <mesh position={[0, 1.62, -0.72]} rotation={[0.15, 0, 0]} castShadow>
-        <cylinderGeometry args={[1.05, 1.05, 0.85, 24, 1, true, Math.PI * 0.72, Math.PI * 0.56]} />
-        <meshStandardMaterial {...MAROON} side={2} />
-      </mesh>
-      <mesh position={[0, 2.03, -0.78]}>
-        <boxGeometry args={[1.5, 0.07, 0.12]} />
-        <meshStandardMaterial {...GOLD} />
-      </mesh>
-
-      {/* canopy */}
-      {[
-        [-0.88, -0.58],
-        [0.88, -0.58],
-        [-0.88, 0.62],
-        [0.88, 0.62],
-      ].map(([x, z]) => (
-        <Beam key={`${x}${z}`} from={[x, 1.25, z]} to={[x, 2.62, z]} r={0.04} mat={GOLD} />
-      ))}
-      <mesh position={[0, 2.62, 0.02]} scale={[1, 0.62, 0.8]} castShadow>
-        <sphereGeometry args={[1.12, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshStandardMaterial {...GOLD} side={2} />
-      </mesh>
-      <mesh position={[0, 2.6, 0.02]}>
-        <cylinderGeometry args={[1.14, 1.14, 0.12, 28, 1, true]} />
-        <meshStandardMaterial {...MAROON} side={2} />
-      </mesh>
-      <mesh position={[0, 3.38, 0.02]}>
-        <coneGeometry args={[0.1, 0.4, 10]} />
-        <meshStandardMaterial {...GOLD} />
-      </mesh>
-      <mesh position={[0, 3.18, 0.02]}>
-        <sphereGeometry args={[0.13, 12, 10]} />
-        <meshStandardMaterial {...GOLD} />
-      </mesh>
-
-      {/* rear standard + pennant */}
-      <Beam from={[0.95, 1.2, 0.68]} to={[0.95, 3.4, 0.68]} r={0.025} mat={GOLD} />
-      <group ref={flag} position={[0.95, 3.15, 0.68]}>
-        <mesh position={[0, 0, 0.4]}>
-          <planeGeometry args={[0.04, 0.4]} />
-          <meshBasicMaterial visible={false} />
-        </mesh>
-        <mesh position={[0, 0, 0.42]} rotation={[0, Math.PI / 2, 0]}>
-          <planeGeometry args={[0.85, 0.42]} />
-          <meshStandardMaterial color="#d9852b" roughness={0.8} side={2} />
-        </mesh>
-      </group>
-
-      {/* pole and yoke */}
-      <Beam from={POLE_FROM} to={POLE_TO} r={0.07} />
-      <Beam from={YOKE_FROM} to={YOKE_TO} r={0.07} mat={GOLD} />
-      {[-1.3, 0, 1.3].map((x) => (
-        <Beam key={x} from={[0, 2.0, -0.8]} to={[x, 2.35, -5.75]} r={0.012} mat={{ color: '#7a1d2b', roughness: 0.9 }} />
       ))}
     </group>
   )

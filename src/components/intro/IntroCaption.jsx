@@ -12,8 +12,8 @@ export default function IntroCaption({ text, sub }) {
       opacity: [0, 1],
       translateY: [14, 0],
       filter: ['blur(8px)', 'blur(0px)'],
-      delay: stagger(38),
-      duration: 900,
+      delay: stagger(14),
+      duration: 560,
       ease: 'outExpo',
     })
     return () => a.revert()
@@ -21,10 +21,17 @@ export default function IntroCaption({ text, sub }) {
 
   return (
     <div ref={ref} className="text-center select-none">
-      <p className="font-display text-[clamp(1.1rem,3.2vw,2.4rem)] tracking-[0.3em] text-gold-warm uppercase">
-        {[...text].map((ch, i) => (
-          <span key={i} data-l className="inline-block opacity-0" style={{ whiteSpace: 'pre' }}>
-            {ch}
+      <p
+        aria-label={text}
+        className="font-royal text-[clamp(.78rem,2vw,2rem)] tracking-[0.17em] [text-shadow:0_2px_6px_#160903,0_0_16px_#100600] text-gold-warm uppercase"
+      >
+        {text.split(' ').map((word, j) => (
+          <span aria-hidden="true" className="inline-block mx-[.23em]" key={j}>
+            {[...word].map((ch, i) => (
+              <span key={i} data-l className="inline-block opacity-0" style={{ whiteSpace: 'pre' }}>
+                {ch}
+              </span>
+            ))}
           </span>
         ))}
       </p>

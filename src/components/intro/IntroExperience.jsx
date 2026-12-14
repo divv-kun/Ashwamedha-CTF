@@ -61,9 +61,12 @@ function HUD({ clock, timeline, onFinish }) {
   return (
     <>
       {/* cinematic letterbox */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[7vh] bg-linear-to-b from-black/80 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[32vh] bg-linear-to-b from-black/80 to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[12vh] bg-linear-to-t from-black/80 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 top-[16%] px-6" aria-live="polite">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-[max(11%,4rem)] sm:top-[10%] px-6"
+        aria-live="polite"
+      >
         <AnimatePresence mode="wait">
           {c && (
             <motion.div
@@ -97,7 +100,10 @@ function GateScreen({ onBegin, onSkip }) {
   useEffect(() => {
     first.current?.focus()
     // Prefetch the 3D chunk while the visitor reads the threshold screen.
-    loadScene()
+    if (getDeviceProfile().tier !== 'lite')
+      loadScene()
+        .then((m) => m.preloadTeam())
+        .catch(() => {})
     loadTimeline()
   }, [])
 
@@ -182,7 +188,6 @@ export default function IntroExperience({ onDone }) {
   const [timeline, setTimeline] = useState(null)
   const clock = useRef({ start: null }).current
   const { muted, toggle } = useSound()
-  const portrait = typeof window !== 'undefined' && window.innerHeight > window.innerWidth
 
   useEffect(() => {
     document.body.classList.add('intro-lock')
@@ -218,7 +223,7 @@ export default function IntroExperience({ onDone }) {
         setMode('lite')
       }
     }
-    setPhase('playing')
+    setPhase((p) => (p === 'gate' ? 'playing' : p))
   }
 
   const onSceneStart = useCallback(() => {
@@ -237,10 +242,10 @@ export default function IntroExperience({ onDone }) {
   // Safety net: if the 3D scene has not started within 6 s, use the lite intro.
   useEffect(() => {
     if (phase !== 'playing' || mode !== '3d') return
-    const id = setTimeout(() => {
-      if (clock.start == null) fallBackToLite()
+    const id = setInterval(() => {
+      if (clock.start == null && !document.hidden) fallBackToLite()
     }, 6000)
-    return () => clearTimeout(id)
+    return () => clearInterval(id)
   }, [phase, mode, clock, fallBackToLite])
 
   return (
@@ -268,7 +273,6 @@ export default function IntroExperience({ onDone }) {
                         clock={clock}
                         onStart={onSceneStart}
                         quality={profile.tier === 'high' ? 'high' : 'low'}
-                        portrait={portrait}
                         onError={fallBackToLite}
                       />
                     </div>

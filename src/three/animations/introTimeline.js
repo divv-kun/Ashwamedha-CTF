@@ -2,8 +2,8 @@
  * The master timeline of the 10-second opening. Scene, camera, gates,
  * captions and sound all read from here, so they stay in sync.
  *
- *  0 – 2 s  The Beginning     dark passage, lamps kindle, camera drifts
- *  2 – 5 s  The Horses        chariot overtakes the camera, side reveal
+ *  0 – 2 s  The Beginning     lamps kindle as the team approaches
+ *  2 – 5 s  The Horses        camera tracks alongside the team
  *  5 – 8 s  The Royal Journey travelling shot, acceleration through halls
  *  8 – 10 s The Palace Gates  slow-down, gates part, push into the light
  */
@@ -20,10 +20,7 @@ export const range = (t, a, b) => smooth((t - a) / (b - a))
 
 /** Chariot speed in world units per second. */
 export function speedAt(t) {
-  if (t < 2) return 8
-  if (t < 5) return 8 + 4 * range(t, 2, 5)
-  if (t < 8) return 12 + 10 * range(t, 5, 8)
-  return 22 - 20 * range(t, 8, 9.8)
+  return 6 + 4 * range(t, 2, 7) - 8 * range(t, 8, 10)
 }
 
 // Pre-integrate distance so position is exact regardless of frame rate.
@@ -34,29 +31,37 @@ const distTable = new Float32Array(STEPS + 1)
   for (let i = 1; i <= STEPS; i++) distTable[i] = distTable[i - 1] + speedAt((i - 0.5) * dt) * dt
 }
 export function distanceAt(t) {
-  const x = (clamp01(t / (INTRO_DURATION + 1)) * STEPS) | 0
-  return distTable[x]
+  const x = clamp01(t / (INTRO_DURATION + 1)) * STEPS
+  const i = Math.min(STEPS - 1, Math.floor(x))
+  return distTable[i] + (distTable[i + 1] - distTable[i]) * (x - i)
 }
 
 /** Chariot travels toward −Z. */
 export const chariotZ = (t) => -distanceAt(t)
 export const GATE_Z = chariotZ(INTRO_DURATION) - 18
-export const CORRIDOR_START = 30
+export const CORRIDOR_START = 45
 export const CORRIDOR_END = GATE_Z + 4
 
 /* Camera keys: position and look-target, both relative to the chariot. */
 const KEYS = [
-  { t: 0.0, p: [0, 2.4, -15], l: [0, 2.2, -45] },
-  { t: 1.9, p: [0.3, 2.1, -11], l: [0, 2.0, -40] },
-  { t: 3.0, p: [5.6, 1.6, -9.0], l: [0, 1.9, -6.4] },
-  { t: 4.3, p: [4.6, 1.8, -7.0], l: [0, 1.8, -6.0] },
-  { t: 5.5, p: [2.0, 3.0, 6.8], l: [0, 1.9, -10] },
-  { t: 7.2, p: [-1.6, 2.5, 5.2], l: [0, 2.1, -14] },
-  { t: 8.6, p: [0, 3.6, 8.5], l: [0, 4.5, -22] },
-  { t: 10.0, p: [0, 4.6, -8.5], l: [0, 5.2, -30] },
+  { t: 0, p: [-2, 2.35, -15], l: [0, 2, -3] },
+  { t: 2, p: [2, 1.7, -12.85], l: [0, 1.85, -4] },
+  { t: 4, p: [7.35, 1.85, -6], l: [0, 2.05, -2.87] },
+  { t: 5.8, p: [7.15, 2.25, 1], l: [0, 2.09, -2.75] },
+  { t: 7.5, p: [4.2, 3.25, 7], l: [0, 2, -2] },
+  { t: 8.7, p: [1, 4.8, 8], l: [0, 2.7, -5] },
+  { t: 10, p: [0, 5.4, -7], l: [0, 4, -26] },
 ]
-const posCurve = new CatmullRomCurve3(KEYS.map((k) => new Vector3(...k.p)), false, 'centripetal')
-const lookCurve = new CatmullRomCurve3(KEYS.map((k) => new Vector3(...k.l)), false, 'centripetal')
+const posCurve = new CatmullRomCurve3(
+  KEYS.map((k) => new Vector3(...k.p)),
+  false,
+  'centripetal',
+)
+const lookCurve = new CatmullRomCurve3(
+  KEYS.map((k) => new Vector3(...k.l)),
+  false,
+  'centripetal',
+)
 
 function keyParam(t) {
   const n = KEYS.length - 1
@@ -76,10 +81,19 @@ export function cameraAt(t, outPos, outLook, portrait = false) {
   posCurve.getPoint(u, _p)
   lookCurve.getPoint(u, _l)
   const z = chariotZ(t)
-  // On portrait screens, pull back a little so the horses fit.
-  const pull = portrait ? 1.35 : 1
-  outPos.set(_p.x * pull, _p.y * (portrait ? 1.1 : 1), _p.z * pull + z)
-  outLook.set(_l.x, _l.y, _l.z + z)
+  // Keep portrait tracking behind the canopy until the gate reveal.
+  if (portrait) {
+    const rise = range(t, 6, 8.7)
+    outPos.set(
+      (5.9 + 1.1 * Math.sin(t * 0.75)) * (1 - rise),
+      2.8 + 2.6 * rise,
+      z + 8.6 + 0.65 * Math.cos(t * 0.8) - 15 * range(t, 8.7, 10),
+    )
+    outLook.set(0, 2.1 + rise, z - 2.02 - rise * 10)
+  } else {
+    outPos.set(_p.x, _p.y, _p.z + z)
+    outLook.set(_l.x, _l.y, _l.z + z)
+  }
 }
 
 /* Scene-level envelopes */
@@ -92,6 +106,6 @@ export const dustLevel = (t) => range(t, 1.8, 3) * (1 - range(t, 8.5, 9.8))
 export const CAPTIONS = [
   { from: 0.35, to: 2.0, text: 'The Journey Begins', sub: 'यात्रा आरम्भ' },
   { from: 3.1, to: 4.8, text: 'Three steeds. One quest.' },
-  { from: 5.6, to: 7.4, text: 'Through the halls of the ancients' },
+  { from: 5.6, to: 7.4, text: 'THROUGH THE HALLS OF THE ANCIENT' },
   { from: 8.1, to: 9.3, text: 'The gates open' },
 ]

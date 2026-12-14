@@ -37,7 +37,7 @@ function finish(c, repeatX = 1, repeatY = 1) {
 /** Floor: large sandstone flagstones. */
 export function sandstoneFloor() {
   const [c, x] = canvas(512, 512)
-  x.fillStyle = '#9c7a52'
+  x.fillStyle = '#c7a38a'
   x.fillRect(0, 0, 512, 512)
   for (let i = 0; i < 260; i++) {
     x.fillStyle = `rgba(${120 + Math.random() * 60},${90 + Math.random() * 40},${55 + Math.random() * 30},0.12)`
@@ -47,7 +47,7 @@ export function sandstoneFloor() {
     x.fill()
   }
   x.strokeStyle = 'rgba(40,25,12,0.55)'
-  x.lineWidth = 3
+  x.lineWidth = 1.4
   for (let r = 0; r < 4; r++) {
     const y = r * 128
     x.beginPath()
@@ -62,7 +62,17 @@ export function sandstoneFloor() {
       x.stroke()
     }
   }
-  grain(x, 512, 512, 26)
+  x.strokeStyle = '#81523c'
+  for (let i = 0; i < 8; i++) {
+    x.save()
+    x.translate(256, 256)
+    x.rotate((i * Math.PI) / 4)
+    x.beginPath()
+    x.ellipse(0, 30, 9, 26, 0, 0, Math.PI * 2)
+    x.stroke()
+    x.restore()
+  }
+  grain(x, 512, 512, 21)
   return finish(c, 6, 60)
 }
 

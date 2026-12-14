@@ -300,17 +300,17 @@ class SoundEngine {
 
   _scheduleIntro(speedAt) {
     const t = this.ctx.currentTime + 0.05
-    this.wind(t, 10.5, 0.3)
-    this.drone(t, 11, 0.14)
+    this.wind(t, 9.3, 0.3)
+    this.drone(t, 9.3, 0.14)
     this.bell(t + 0.6, 587, 0.16)
     this.gallop(t + 1.6, t + 9.4, (s) => 1.6 + speedAt(s + 1.6) / 10, 0.32)
     this.rumble(t + 2, 7, 0.18)
     this.whoosh(t + 1.9, 1.4, 0.18)
     this.bell(t + 4.2, 784, 0.12)
     this.whoosh(t + 5.0, 1.6, 0.22)
-    this.gateGroan(t + 7.8, 2.2)
-    this.bell(t + 9.0, 523, 0.2)
-    this.boom(t + 9.5, 0.6)
+    this.gateGroan(t + 7.8, 1.7)
+    this.boom(t + 9.2, 0.16)
+    this.bell(t + 9.65, 587.33, 0.095)
   }
 
   startAmbient() {
