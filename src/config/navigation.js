@@ -7,8 +7,8 @@ export const NAV = [
   { id: 'prizes', label: 'Prizes', place: 'The Treasury', inNav: true, x: 64, y: 30 },
   { id: 'dates', label: 'Dates', place: 'The Herald’s Tower', inNav: false, x: 82, y: 46 },
   { id: 'registration', label: 'Registration', place: 'The Gate of Entry', inNav: false, x: 18, y: 46 },
-  { id: 'sponsors', label: 'Sponsors', place: 'The Council Hall', inNav: true, x: 74, y: 70 },
+  { id: 'sponsors', label: 'Sponsors', place: 'The Assembly Hall', inNav: true, x: 74, y: 70 },
   { id: 'rules', label: 'Rules', place: 'The Royal Decree', inNav: true, x: 50, y: 12 },
   { id: 'faq', label: 'FAQs', place: 'The Library of Seekers', inNav: true, x: 88, y: 20 },
-  { id: 'contact', label: 'Contact', place: 'The Royal Chamberlain', inNav: true, x: 12, y: 20 },
+  { id: 'contact', label: 'Contact', place: 'The Royal Council', inNav: true, x: 12, y: 20 },
 ]

@@ -39,6 +39,6 @@ export const faqConfig = [
   { q: 'Are there participation certificates?', answer: null },
   {
     q: 'How can I contact the organizers?',
-    answer: 'See "The Royal Court" section below for the official contact details as they are published.',
+    answer: 'See "The Royal Council" section below for the official contact details as they are published.',
   },
 ]

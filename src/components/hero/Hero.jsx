@@ -345,7 +345,7 @@ export default function Hero({ ready }) {
       {/* ornamental scroll indicator */}
       <button
         data-enter="cue"
-        style={{ ...hidden, animation: 'bob 2.6s ease-in-out infinite' }}
+        style={{ ...hidden, animation: 'bob 3.6s ease-in-out infinite' }}
         onClick={() => scrollToSection('about')}
         aria-label="Scroll to About"
         className="absolute bottom-24 left-1/2 z-10 -translate-x-1/2 text-gold-warm sm:bottom-5"

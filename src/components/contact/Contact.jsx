@@ -119,8 +119,8 @@ export default function Contact() {
         <SectionHeading
           id="contact-title"
           kicker="Contact the organizers"
-          title="The Royal Court"
-          intro={`Questions for the court? ${eventConfig.organiser} will publish its official event contacts here.`}
+          title="The Royal Council"
+          intro={`Questions for the council? ${eventConfig.organiser} will publish its official event contacts here.`}
         />
 
         {/* the council: the committee raised at the centre, coordinators to either hand */}
