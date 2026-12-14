@@ -1,0 +1,49 @@
+/* The treasury hall: dressed sandstone in courses, warmer than the corridor. */
+.treasury-wall {
+  background:
+    linear-gradient(180deg, transparent 0, rgba(23, 20, 17, 0) 18%),
+    repeating-linear-gradient(180deg, transparent 0 63px, rgba(0, 0, 0, 0.32) 63px 64px, rgba(255, 226, 180, 0.05) 64px 65px),
+    linear-gradient(180deg, rgba(92, 66, 42, 0.36), rgba(60, 43, 28, 0.3));
+  mask-image: linear-gradient(180deg, transparent, black 16%, black 92%, transparent);
+}
+
+/* An engraved sandstone lintel with a brass inlay and carved end blocks. */
+.treasury-lintel {
+  background:
+    radial-gradient(80% 120% at 50% 0%, rgba(255, 214, 160, 0.09), transparent 70%),
+    linear-gradient(180deg, #3d2e21, #2a1f16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 228, 186, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+    inset 0 0 0 6px rgba(20, 13, 8, 0.35),
+    inset 0 0 0 7px rgba(176, 141, 79, 0.32),
+    0 24px 40px -24px rgba(0, 0, 0, 0.9);
+}
+.treasury-lintel::before,
+.treasury-lintel::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  translate: 0 -50%;
+  rotate: 45deg;
+  border: 1px solid rgba(194, 160, 101, 0.55);
+  background: #2a1f16;
+}
+.treasury-lintel::before {
+  left: -7px;
+}
+.treasury-lintel::after {
+  right: -7px;
+}
+
+/* Hovering a vault lifts its treasure toward the visitor. */
+.vault-treasure {
+  transition: transform 0.7s var(--ease-royal);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .vault:is(:hover, :focus-within) .vault-treasure {
+    transform: translateY(-8px);
+  }
+}

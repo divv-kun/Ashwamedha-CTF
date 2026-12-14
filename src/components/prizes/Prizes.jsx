@@ -1,16 +1,20 @@
 /**
- * THE ROYAL TREASURY: the prize pool. Struck gold, silver and bronze coins
- * rest on stepped pedestals in a wood-panelled hall, first place raised
- * highest at the centre,
- * then the Honours of the Court (best writeup and individual awards)
- * presented separately in their own carved niches.
+ * THE ROYAL TREASURY: the prize pool, shown as the kingdom's treasure.
+ * A sandstone vault hall framed by carved pillars; each podium place rests
+ * in its own cusped-arch vault on a velvet cushion, first place in the
+ * tallest vault at the centre, its value engraved on a jewelled brass
+ * plaque below. The Honours of the Court follow in their own niches.
+ * Light, not motion, answers the pointer: a lamp-glow rises in the vault
+ * and a glint crosses the metal. All values come from prizeConfig.
  */
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion'
 import SectionHeading from '../shared/SectionHeading'
 import Pending from '../shared/Pending'
 import Reveal from '../shared/Reveal'
 import RoyalEmblem from '../shared/RoyalEmblem'
+import { ArchNiche, CarvedPillar } from '../shared/Architecture'
 import { prizeConfig } from '../../config/prizeConfig'
+import './treasury.css'
 
 const METALS = {
   gold: { a: '#f4e2ae', b: '#c9a35d', c: '#7d5c26', d: '#4a3412', glow: 'rgba(214,170,96,.30)' },
@@ -91,13 +95,17 @@ function Coin({ metal, rank }) {
   )
 }
 
-/** The coin, tilting toward the pointer, with a slow glint crossing its face. */
+/**
+ * The coin, tilting a little toward a mouse pointer. Critically damped, so
+ * it settles without overshoot; the glint crosses it only on hover.
+ */
 function TreasureCoin({ metal, rank, className }) {
   const reduce = useReducedMotion()
   const mx = useMotionValue(0)
   const my = useMotionValue(0)
-  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-16, 16]), { stiffness: 120, damping: 18 })
-  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [12, -12]), { stiffness: 120, damping: 18 })
+  const settle = { stiffness: 160, damping: 30 }
+  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-10, 10]), settle)
+  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [8, -8]), settle)
   const move = (e) => {
     if (reduce || e.pointerType !== 'mouse') return
     const r = e.currentTarget.getBoundingClientRect()
@@ -110,50 +118,117 @@ function TreasureCoin({ metal, rank, className }) {
   }
   return (
     <div className={`relative ${className}`} style={{ perspective: 700 }} onPointerMove={move} onPointerLeave={leave}>
-      <div className="absolute inset-[-18%] rounded-full blur-2xl" style={{ background: METALS[metal].glow }} aria-hidden />
-      <motion.div style={{ rotateX, rotateY }} className="relative h-full w-full drop-shadow-[0_22px_26px_rgba(0,0,0,.7)]">
+      <motion.div style={{ rotateX, rotateY }} className="relative h-full w-full drop-shadow-[0_18px_20px_rgba(0,0,0,.7)]">
         <Coin metal={metal} rank={rank} />
-        <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-full" aria-hidden>
-          <span
-            className="absolute inset-y-[-20%] left-0 w-1/3 bg-linear-to-r from-transparent via-white/35 to-transparent mix-blend-overlay"
-            style={{ animation: `sheen-sweep ${7 + rank}s ease-in-out ${rank * 0.8}s infinite` }}
-          />
-        </span>
+        <span className="sheen sheen-strong rounded-full" style={{ clipPath: 'circle(50% at 50% 50%)' }} aria-hidden />
       </motion.div>
     </div>
   )
 }
 
-/** A stepped sandstone pedestal with an engraved brass plaque on its face. */
-function Pedestal({ p, height }) {
-  const m = METALS[p.metal]
+/** A small cabochon set into the plaque: ruby, pearl and amber for the three places. */
+const GEMS = {
+  gold: ['#f0a0a8', '#b82840', '#4e0a18'],
+  silver: ['#ffffff', '#ddd8cf', '#8f897f'],
+  bronze: ['#ffd49a', '#c26a22', '#5a2a0a'],
+}
+function Gem({ metal, className = '' }) {
+  const [hi, mid, lo] = GEMS[metal]
+  return (
+    <svg viewBox="0 0 24 18" className={className} aria-hidden>
+      <defs>
+        <radialGradient id={`gem-${metal}`} cx="38%" cy="32%" r="70%">
+          <stop offset="0" stopColor={hi} />
+          <stop offset="0.5" stopColor={mid} />
+          <stop offset="1" stopColor={lo} />
+        </radialGradient>
+      </defs>
+      {/* the bezel, then the stone */}
+      <ellipse cx="12" cy="9" rx="11.5" ry="8.5" fill="#6b5130" />
+      <ellipse cx="12" cy="9" rx="10.5" ry="7.5" fill="#d9bf86" />
+      <ellipse cx="12" cy="9" rx="8.5" ry="6" fill={`url(#gem-${metal})`} />
+      <ellipse cx="9.5" cy="6.5" rx="2.6" ry="1.4" fill="#fff" opacity="0.55" />
+    </svg>
+  )
+}
+
+/** A velvet cushion the coin rests on, gold-corded with tassels. */
+function Cushion({ className = '' }) {
+  return (
+    <svg viewBox="0 0 160 40" className={className} aria-hidden>
+      <defs>
+        <radialGradient id="velvet" cx="50%" cy="30%" r="70%">
+          <stop offset="0" stopColor="#8a2434" />
+          <stop offset="0.6" stopColor="#5a1220" />
+          <stop offset="1" stopColor="#2e0810" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="80" cy="34" rx="74" ry="5" fill="rgba(0,0,0,.55)" />
+      <path d="M10 22 Q12 8 80 8 Q148 8 150 22 Q148 34 80 34 Q12 34 10 22 Z" fill="url(#velvet)" />
+      <path d="M12 22 Q14 31 80 31 Q146 31 148 22" fill="none" stroke="#c2a065" strokeWidth="1.4" strokeDasharray="3 2" opacity="0.85" />
+      {[10, 150].map((x) => (
+        <g key={x} fill="#c2a065">
+          <circle cx={x} cy="22" r="2.6" />
+          <path d={`M${x - 2.5} 24 H${x + 2.5} L${x + 3.5} 36 H${x - 3.5} Z`} opacity="0.85" />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+/** The jewelled brass plaque on a vault's stepped sandstone pedestal. */
+function Plaque({ p, first }) {
   return (
     <div className="flex w-full flex-col items-center">
-      {/* cap */}
-      <div className="h-3 w-[86%] bg-linear-to-b from-[#5a4532] to-[#3a2b1e] shadow-[inset_0_1px_0_rgba(255,228,186,.25)]" />
-      <div className="h-2 w-[80%] bg-[#2a1f16] shadow-[inset_0_-1px_0_rgba(0,0,0,.5)]" />
-      {/* body */}
-      <div
-        className="relative flex w-[74%] flex-col items-center justify-start bg-linear-to-r from-[#2c2118] via-[#45342a] to-[#251b13] px-3 pt-5 shadow-[inset_1px_0_0_rgba(255,228,186,.1),inset_-1px_0_0_rgba(0,0,0,.5)]"
-        style={{ minHeight: height }}
-      >
-        <div className="brass-plate w-full max-w-[220px] px-3 py-3 text-center">
-          <span className="rivet absolute top-1.5 left-1.5 h-1.5 w-1.5" aria-hidden />
-          <span className="rivet absolute top-1.5 right-1.5 h-1.5 w-1.5" aria-hidden />
+      <div className="h-2.5 w-[92%] bg-linear-to-b from-[#5a4532] to-[#3a2b1e] shadow-[inset_0_1px_0_rgba(255,228,186,.22)]" />
+      <div className="relative flex w-[84%] justify-center bg-linear-to-r from-[#2c2118] via-[#45342a] to-[#251b13] px-3 pt-4 pb-5 shadow-[inset_1px_0_0_rgba(255,228,186,.1),inset_-1px_0_0_rgba(0,0,0,.5)]">
+        <div className={`brass-plate ${p.metal === 'silver' ? 'plate-silver' : p.metal === 'bronze' ? 'plate-bronze' : ''} relative w-full max-w-[240px] px-4 pt-5 pb-3 text-center`}>
+          <Gem metal={p.metal} className={`absolute -top-2.5 left-1/2 -translate-x-1/2 ${first ? 'w-7' : 'w-6'}`} />
           <span className="rivet absolute bottom-1.5 left-1.5 h-1.5 w-1.5" aria-hidden />
           <span className="rivet absolute right-1.5 bottom-1.5 h-1.5 w-1.5" aria-hidden />
           <p className="brass-plate-text type-label tracking-[0.28em]">{p.title}</p>
-          <p className="brass-plate-text mt-1 font-display text-[clamp(1.5rem,1.3rem+0.8vw,1.95rem)] leading-tight tracking-[0.03em]">
+          <p className={`brass-plate-text mt-1 font-display leading-tight tracking-[0.03em] ${first ? 'text-[clamp(1.7rem,1.45rem+0.9vw,2.2rem)]' : 'text-[clamp(1.45rem,1.3rem+0.6vw,1.8rem)]'}`}>
             <Pending value={p.amount} />
           </p>
+          <span className="sheen" aria-hidden />
         </div>
-        {p.perks && <p className="mt-3 font-serif text-lg text-sand italic">{p.perks}</p>}
-        <span className="absolute inset-x-3 top-0 h-px" style={{ background: m.b, opacity: 0.5 }} aria-hidden />
       </div>
-      {/* plinth steps */}
-      <div className="h-3 w-[86%] bg-linear-to-b from-[#4a3828] to-[#2e2219] shadow-[inset_0_1px_0_rgba(255,228,186,.18)]" />
-      <div className="h-3 w-full bg-linear-to-b from-[#3d2e21] to-[#231a12] shadow-[inset_0_1px_0_rgba(255,228,186,.14),0_16px_26px_-10px_rgba(0,0,0,.9)]" />
+      {p.perks && <p className="mt-3 font-serif text-lg text-sand italic">{p.perks}</p>}
+      <div className="h-2.5 w-full bg-linear-to-b from-[#4a3828] to-[#2e2219] shadow-[inset_0_1px_0_rgba(255,228,186,.16),0_14px_24px_-10px_rgba(0,0,0,.9)]" />
     </div>
+  )
+}
+
+/** One treasure vault: the arched niche holding the coin, the plaque beneath. */
+function Vault({ p, delay }) {
+  const first = p.rank === 1
+  const m = METALS[p.metal]
+  return (
+    <motion.li
+      className={`vault sheen-host halo-host flex flex-col items-center ${first ? 'order-first md:order-none' : ''}`}
+      initial={{ opacity: 0, y: 36 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <ArchNiche
+        w={200}
+        h={first ? 270 : 236}
+        cusps={first ? 11 : 9}
+        rim={first ? 13 : 11}
+        lit={first ? 0.2 : 0.12}
+        className={first ? 'w-[min(78vw,300px)]' : 'w-[min(70vw,250px)]'}
+        innerClassName="flex flex-col items-center justify-end pb-[9%]"
+      >
+        {/* lamplight that gathers in the vault on hover */}
+        <span className="halo inset-x-[6%] top-[18%] bottom-0 rounded-t-full" style={{ background: `radial-gradient(55% 50% at 50% 55%, ${m.glow}, transparent 75%)` }} aria-hidden />
+        <div className="vault-treasure relative flex w-full flex-col items-center">
+          <TreasureCoin metal={p.metal} rank={p.rank} className={first ? 'w-[62%]' : 'w-[58%]'} />
+          <Cushion className="-mt-[9%] w-[78%]" />
+        </div>
+      </ArchNiche>
+      <Plaque p={p} first={first} />
+    </motion.li>
   )
 }
 
@@ -169,107 +244,87 @@ function HangingLamp({ className }) {
       </svg>
       <span
         className="absolute top-[63%] left-1/2 h-[7%] w-[16%] -translate-x-1/2 rounded-[50%_50%_45%_45%] bg-[radial-gradient(circle_at_50%_70%,#fff3cf,#f3b55f_55%,#b4561f)]"
-        style={{ animation: 'flicker 2.8s ease-in-out infinite' }}
+        style={{ transformOrigin: '50% 90%', animation: 'flicker 3.1s ease-in-out infinite' }}
       />
       <span className="absolute top-[45%] left-1/2 h-[60%] w-[400%] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,200,120,.16),transparent_65%)]" />
     </div>
   )
 }
 
+const COUNT = ['no', 'one', 'two', 'three', 'four']
+
 export default function Prizes() {
   const order = [prizeConfig.podium[1], prizeConfig.podium[0], prizeConfig.podium[2]]
   const extras = prizeConfig.specialAwards
 
   return (
-    <section id="prizes" aria-labelledby="prizes-title" className="relative overflow-hidden pb-32 sm:pb-44">
-      {/* ── the treasury wall: wood panelling lit from above, down to the pedestals' feet ── */}
-      <div className="relative pt-32 sm:pt-44">
-        <div className="pointer-events-none absolute inset-0" aria-hidden>
-          <div
-            className="wood absolute inset-0 opacity-60"
-            style={{ maskImage: 'linear-gradient(180deg, transparent, black 22%)', WebkitMaskImage: 'linear-gradient(180deg, transparent, black 22%)' }}
-          />
-          {/* carved panel divisions */}
-          <div
-            className="absolute inset-x-0 top-[20%] bottom-0 opacity-50"
-            style={{ backgroundImage: 'repeating-linear-gradient(90deg, transparent 0 calc(16.66% - 6px), rgba(0,0,0,.5) calc(16.66% - 6px) calc(16.66% - 4px), rgba(255,214,160,.07) calc(16.66% - 4px) calc(16.66% - 3px), transparent calc(16.66% - 3px) 16.66%)' }}
-          />
+    <section id="prizes" aria-labelledby="prizes-title" className="relative overflow-hidden pb-28 sm:pb-40">
+      <div className="relative pt-28 sm:pt-40">
+        {/* the vault hall: sandstone coursing lit from above, pillars at either hand */}
+        <div className="treasury-wall pointer-events-none absolute inset-0" aria-hidden>
           <div className="lamp-pool absolute inset-0" />
-          <div className="absolute inset-0 bg-[radial-gradient(75%_70%_at_50%_45%,transparent_40%,rgba(14,10,7,.7))]" />
+          <div className="absolute inset-0 bg-[radial-gradient(70%_65%_at_50%_45%,transparent_45%,rgba(14,10,7,.75))]" />
         </div>
-        <HangingLamp className="left-[12%] hidden h-48 w-10 md:block" />
-        <HangingLamp className="right-[12%] hidden h-48 w-10 md:block" />
+        <CarvedPillar className="pointer-events-none absolute bottom-0 left-[3%] hidden h-[88%] opacity-80 lg:block" />
+        <CarvedPillar className="pointer-events-none absolute right-[3%] bottom-0 hidden h-[88%] opacity-80 lg:block" />
+        <HangingLamp className="left-[13%] hidden h-48 w-10 md:block" />
+        <HangingLamp className="right-[13%] hidden h-48 w-10 md:block" />
 
         <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
           <SectionHeading id="prizes-title" kicker="Prize pool" title="The Treasures of Victory" />
 
-          <Reveal className="text-center">
-            <p className="type-inscription text-sand">Total prize pool</p>
-            <p className="mt-3 font-royal text-[clamp(2.4rem,7.5vw,5.2rem)] leading-none font-bold text-gold-sheen drop-shadow-[0_4px_18px_rgba(0,0,0,.6)]">
-              {prizeConfig.totalPrizePool || 'To be revealed'}
-            </p>
-            <p className="mt-4 font-serif text-lg text-sand italic">
-              Three podium places for teams, and {["no", "one", "two", "three", "four"][extras.length] ?? extras.length} honours of the court.
-            </p>
+          {/* the treasury's engraved lintel: the whole pool */}
+          <Reveal className="mx-auto max-w-xl">
+            <div className="treasury-lintel sheen-host relative px-6 pt-7 pb-8 text-center sm:px-12">
+              <p className="type-inscription text-sand">Total prize pool</p>
+              <p className="mt-3 font-royal text-[clamp(2.4rem,7vw,4.8rem)] leading-none font-bold text-gold-sheen drop-shadow-[0_4px_18px_rgba(0,0,0,.6)]">
+                {prizeConfig.totalPrizePool || 'To be revealed'}
+              </p>
+              <p className="mt-4 font-serif text-lg text-sand italic">
+                Three podium places for teams, and {COUNT[extras.length] ?? extras.length} honours of the court.
+              </p>
+            </div>
           </Reveal>
 
-        <h3 className="sr-only font-display">Team podium</h3>
-        <ol className="mt-16 grid items-end gap-14 md:mt-20 md:grid-cols-3 md:gap-2 lg:gap-6">
-          {order.map((p, i) => {
-            const isFirst = p.rank === 1
-            return (
-              <motion.li
-                key={p.rank}
-                className={`flex flex-col items-center text-center ${isFirst ? 'order-first md:order-none' : ''}`}
-                initial={{ opacity: 0, y: 60 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 1, delay: [0.15, 0, 0.3][i], ease: [0.22, 1, 0.36, 1] }}
-              >
-                <TreasureCoin
-                  metal={p.metal}
-                  rank={p.rank}
-                  className={isFirst ? 'h-[clamp(170px,18vw,220px)] w-[clamp(170px,18vw,220px)]' : 'h-[clamp(130px,13vw,160px)] w-[clamp(130px,13vw,160px)]'}
-                />
-                {/* cradle */}
-                <div className="mt-2 h-2 w-16 rounded-t-full bg-linear-to-b from-[#c2a065] to-[#6b5130]" aria-hidden />
-                <Pedestal p={p} height={{ 1: 'clamp(110px,13vw,170px)', 2: 'clamp(84px,9vw,118px)', 3: 'clamp(70px,6.5vw,88px)' }[p.rank]} />
-              </motion.li>
-            )
-          })}
-        </ol>
+          <h3 className="sr-only font-display">Team podium</h3>
+          <ol className="mt-16 grid items-end justify-items-center gap-14 md:mt-20 md:grid-cols-3 md:gap-4 lg:gap-8">
+            {order.map((p, i) => (
+              <Vault key={p.rank} p={p} delay={[0.15, 0, 0.3][i]} />
+            ))}
+          </ol>
         </div>
       </div>
 
-      {/* ── the sandstone floor of the treasury ── */}
+      {/* the sandstone floor of the treasury */}
       <div className="relative">
         <div className="h-3 bg-linear-to-b from-[#4a3828] to-[#2a1f16] shadow-[0_8px_18px_rgba(0,0,0,.65)]" aria-hidden />
         <div className="pointer-events-none absolute inset-x-0 top-3 h-72 bg-linear-to-b from-[#3a2a1c]/60 to-transparent" aria-hidden />
-      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
-        {extras.length > 0 && (
-          <div className="mt-28">
-            <Reveal className="text-center">
-              <p className="type-inscription text-sand">Beyond the podium</p>
-              <h3 className="type-heading mt-3 text-[clamp(1.5rem,1.25rem+1vw,1.9rem)] tracking-[0.14em] text-gold-warm uppercase">Honours of the Court</h3>
-            </Reveal>
-            <ul className="mx-auto mt-10 grid max-w-5xl gap-5 md:grid-cols-3">
-              {extras.map((a, i) => (
-                <Reveal as="li" key={a.id} delay={i * 0.1} className="alcove">
-                  <div className="alcove-recess flex h-full flex-col items-center px-6 pt-12 pb-8 text-center">
-                    <RoyalEmblem kind={a.kind} className="h-16 w-16 text-gold-warm" />
-                    <p className="type-label mt-5 text-sand">{a.awardedTo}</p>
-                    <p className="type-heading mt-2 text-[clamp(1.15rem,1.08rem+0.3vw,1.3rem)] text-ivory">{a.title}</p>
-                    <p className="mt-3 font-display text-[clamp(1.75rem,1.55rem+0.8vw,2.1rem)] tracking-[0.04em] text-gold-sheen">
-                      <Pending value={a.amount} />
-                    </p>
-                    {a.note && <p className="mt-3 font-serif text-[1.05rem] leading-snug text-ivory/75 italic">{a.note}</p>}
-                  </div>
-                </Reveal>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
+        <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
+          {extras.length > 0 && (
+            <div className="mt-24">
+              <Reveal className="text-center">
+                <p className="type-inscription text-sand">Beyond the podium</p>
+                <h3 className="type-heading mt-3 text-[clamp(1.5rem,1.25rem+1vw,1.9rem)] tracking-[0.14em] text-gold-warm uppercase">Honours of the Court</h3>
+              </Reveal>
+              <ul className="mx-auto mt-10 grid max-w-5xl gap-5 md:grid-cols-3">
+                {extras.map((a, i) => (
+                  <Reveal as="li" key={a.id} delay={i * 0.1} className="alcove halo-host sheen-host lift">
+                    <div className="alcove-recess flex h-full flex-col items-center px-6 pt-12 pb-8 text-center">
+                      <span className="halo inset-x-0 top-0 h-40 rounded-t-full bg-[radial-gradient(60%_80%_at_50%_0%,rgba(255,200,130,.16),transparent)]" aria-hidden />
+                      <RoyalEmblem kind={a.kind} className="relative h-16 w-16 text-gold-warm" />
+                      <p className="type-label mt-5 text-sand">{a.awardedTo}</p>
+                      <p className="type-heading mt-2 text-[clamp(1.15rem,1.08rem+0.3vw,1.3rem)] text-ivory">{a.title}</p>
+                      <p className="relative mt-3 font-display text-[clamp(1.75rem,1.55rem+0.8vw,2.1rem)] tracking-[0.04em] text-gold-sheen">
+                        <Pending value={a.amount} />
+                      </p>
+                      {a.note && <p className="mt-3 font-serif text-[1.05rem] leading-snug text-ivory/75 italic">{a.note}</p>}
+                    </div>
+                  </Reveal>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   )
