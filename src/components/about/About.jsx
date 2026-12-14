@@ -12,7 +12,8 @@ import SectionHeading from '../shared/SectionHeading'
 import Reveal from '../shared/Reveal'
 import Pending from '../shared/Pending'
 import RoyalButton from '../shared/RoyalButton'
-import { ArchFrame, cuspedArchPath } from '../shared/Architecture'
+import StoneCrown from '../shared/StoneCrown'
+import './audience.css'
 import { useRegister } from '../register/RegisterContext'
 import { eventConfig, hostLine } from '../../config/eventConfig'
 import { competitionConfig } from '../../config/competitionConfig'
@@ -168,45 +169,17 @@ function Manuscript() {
 
 /* ───────────── The mounting frame ───────────── */
 
-/** Arched crest above the manuscript, with an inscription cut into its tympanum. */
 function Crest({ inscription }) {
   return (
-    <div className="relative mx-[-6px] h-[clamp(84px,11vw,132px)] sm:mx-[-10px]">
-      <svg viewBox="0 0 600 140" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
-        <defs>
-          <linearGradient id="crest-stone" x1="0" y1="0" x2="0.3" y2="1">
-            <stop offset="0" stopColor="#4a3828" />
-            <stop offset="0.6" stopColor="#3a2b1f" />
-            <stop offset="1" stopColor="#2c2018" />
-          </linearGradient>
-        </defs>
-        <path d={cuspedArchPath(600, 140, 11)} fill="url(#crest-stone)" />
-        <path
-          d={cuspedArchPath(560, 118, 11)}
-          transform="translate(20 22)"
-          fill="rgba(0,0,0,.18)"
-          stroke="rgba(176,141,79,.4)"
-          strokeWidth="1"
-          vectorEffect="non-scaling-stroke"
-        />
-        <path d={cuspedArchPath(600, 140, 11)} fill="none" stroke="rgba(255,228,186,.16)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-      </svg>
-      <p lang="sa" className="engraved absolute inset-x-0 bottom-[12%] text-center font-deva text-[clamp(1rem,1.9vw,1.4rem)] [word-spacing:0.5em]">
-        {inscription}
-      </p>
+    <div className="audience-crown">
+      <StoneCrown lobes={11} className="block w-full" />
+      <p lang="sa" className="font-deva">{inscription}</p>
     </div>
   )
 }
 
-/** Narrow carved pilaster beside the manuscript. */
 function Pilaster() {
-  return (
-    <div className="hidden w-5 shrink-0 sm:block" aria-hidden>
-      <div className="mx-auto h-full w-full bg-linear-to-r from-[#2b2017] via-[#3b2c20] to-[#22190f] shadow-[inset_1px_0_0_rgba(255,228,186,.1),inset_-1px_0_0_rgba(0,0,0,.5)]">
-        <div className="mx-auto h-full w-px bg-black/50 shadow-[1px_0_0_rgba(255,228,186,.06)]" />
-      </div>
-    </div>
-  )
+  return <div className="durbar-column" aria-hidden />
 }
 
 /** Brass pin holding a corner of the vellum to the frame. */
@@ -266,33 +239,22 @@ export default function About() {
   const right = facts.slice(3)
 
   return (
-    <section id="about" aria-labelledby="about-title" className="relative overflow-hidden py-32 sm:py-44">
-      {/* the chamber: a maroon-lit back wall with a great arch behind the throne-place of the manuscript */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{ background: 'radial-gradient(50% 45% at 50% 52%, rgba(96,28,40,.32), transparent 75%)' }}
-        aria-hidden
-      />
-      <ArchFrame
-        className="pointer-events-none absolute top-[14%] left-1/2 hidden h-[82%] w-[min(900px,70vw)] -translate-x-1/2 opacity-30 lg:block"
-        stroke="#8f6f3a"
-      />
-
+    <section id="about" aria-labelledby="about-title" className="audience relative overflow-hidden py-24 sm:py-32">
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading id="about-title" kicker="About Ashwamedha" title="The Call of the Kingdom" />
 
         <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.15fr)_minmax(0,1fr)] lg:gap-8 xl:gap-12">
           {/* centre: the mounted manuscript */}
-          <div className="lg:order-2">
+          <div className="audience-mount lg:order-2">
             <Reveal>
               <Crest inscription="ज्ञानं शक्तिः" />
-              <div className="stone-frame flex gap-2 sm:gap-3">
+              <div className="audience-scroll">
                 <Pilaster />
                 <div className="relative min-w-0 flex-1">
-                  <Pin className="top-2 left-2" />
-                  <Pin className="top-2 right-2" />
-                  <Pin className="bottom-2 left-2" />
-                  <Pin className="right-2 bottom-2" />
+                  <Pin className="top-2 left-5" />
+                  <Pin className="top-2 right-5" />
+                  <Pin className="bottom-2 left-5" />
+                  <Pin className="right-5 bottom-2" />
                   <Manuscript />
                 </div>
                 <Pilaster />

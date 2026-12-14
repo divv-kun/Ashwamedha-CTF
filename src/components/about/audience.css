@@ -1,0 +1,57 @@
+.audience {
+  background: radial-gradient(ellipse at 50% 35%, #6a2a26a8, transparent 65%), #180e0acc;
+}
+.audience-mount {
+  max-width: 46rem;
+  margin-inline: auto;
+  width: 100%;
+  min-width: 0;
+}
+.audience-crown {
+  position: relative;
+  background: #2a1014;
+  box-shadow: 0 -5px #5f3523, 0 -7px #c59056, 0 -12px #412119;
+}
+.audience-crown p {
+  position: absolute;
+  bottom: 6%;
+  width: 100%;
+  text-align: center;
+  line-height: 1.3;
+  color: #f3cf89;
+  font-size: clamp(1.05rem, 2vw, 1.7rem);
+}
+.audience-scroll {
+  display: flex;
+  background: #2a1014;
+  padding-bottom: .65rem;
+  border-bottom: 4px double #ca9b61;
+}
+.durbar-column {
+  flex: 0 0 9%;
+  position: relative;
+  background: linear-gradient(90deg,#512a1c,#d49867 13%,#885032 23%,#592b1a 26%,#ba774e 33%,#c78c5f 51%,#713c28 74%,#af6d44 80%,#4a241a);
+  box-shadow: inset 0 8px 12px #30140f99;
+}
+.durbar-column::before,.durbar-column::after {
+  content: '';
+  position: absolute;
+  inset: 0 -9% auto;
+  height: 3.4rem;
+  background: linear-gradient(#eca96d,#77452c 10%,#c48650 14%,#72422b 22%,#dfaa72 24%,#985338 35%,#572b1b 70%,#d59361 75%,#71432a 81%,#cd8959 88%,#4b2317);
+  clip-path: polygon(0 0,100% 0,100% 35%,80% 68%,95% 70%,95% 100%,5% 100%,5% 70%,20% 68%,0 35%);
+}
+.durbar-column::after {top:auto; bottom:0; transform:rotate(180deg)}
+.audience-scroll .vellum {
+  margin: 0 clamp(.35rem,1vw,1rem);
+  outline: 1px solid #bb8848;
+  outline-offset: 3px;
+}
+.audience .vellum::before {border: 4px double #883d2b8a}
+.audience .recess {min-width:0}
+.audience .type-label {overflow-wrap:anywhere}
+@media(max-width:639px){
+  .audience-scroll .durbar-column {flex-basis: 4%}
+  .audience-scroll .vellum {padding: 2rem 1.45rem}
+  .audience .recess .type-label {font-size:.63rem;letter-spacing:.05em}
+}
