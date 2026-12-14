@@ -45,7 +45,7 @@ export default function FrameSequenceCanvas({
   basePath,
   frameCount,
   poster,
-  mode = 'scroll', // 'scroll' | 'time'
+  mode = 'scroll', // 'scroll' | 'time' | 'pingpong'
   progress, // Framer MotionValue (0..1)
   duration = 4.0,
   clock, // { start: number | null }
@@ -260,6 +260,11 @@ export default function FrameSequenceCanvas({
           const elapsed = clock?.start != null ? (now - clock.start) / 1000 : 0
           const ratio = Math.min(1, Math.max(0, elapsed / duration))
           currentPos = ratio * (frameCount - 1)
+        } else if (mode === 'pingpong') {
+          // Chandransh : Hero courtyard jaise ambient scenes lagatar aage-peeche (0 -> N-1 -> 0) smoothly chalte hain.
+          const cycle = (now / 1000) / Math.max(1, duration)
+          const ping = 0.5 - 0.5 * Math.cos(cycle * Math.PI)
+          currentPos = reduceMotion ? 0 : ping * (frameCount - 1)
         } else {
           const ratio = Math.min(1, Math.max(0, progress?.get?.() ?? 0))
           if (Math.abs(ratio - lastRatio) > 0.0004) {

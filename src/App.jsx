@@ -33,10 +33,6 @@ function shouldPlayIntro() {
     return false
   }
   const params = new URLSearchParams(window.location.search)
-  if (params.has('intro')) {
-    sp.end('ok', { play: true, reason: 'query_intro' })
-    return true // Chandransh : ?intro testing ke liye intro force karta hai.
-  }
   if (params.has('nointro')) {
     sp.end('ok', { play: false, reason: 'query_nointro' })
     return false
@@ -45,15 +41,9 @@ function shouldPlayIntro() {
     sp.end('fallback', { play: false, reason: 'reduced_motion' })
     return false
   }
-  try {
-    sp.touch('sessionStorage', SEEN_KEY, 'read')
-    const play = sessionStorage.getItem(SEEN_KEY) !== '1'
-    sp.end('ok', { play, reason: play ? 'first_visit' : 'already_seen' })
-    return play
-  } catch {
-    sp.end('fallback', { play: true, reason: 'storage_blocked' })
-    return true
-  }
+  // Chandransh : Har load par intro default start hoga jab tak ?nointro ya reduced-motion na ho.
+  sp.end('ok', { play: true, reason: 'default_intro' })
+  return true
 }
 
 export default function App() {

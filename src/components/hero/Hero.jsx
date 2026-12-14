@@ -239,16 +239,14 @@ export default function Hero({ ready }) {
         {!mode.animated && <HeroFallbackBackdrop />}
         {mountScene && (
           <ErrorBoundary name="HeroFrames" fallback={<HeroFallbackBackdrop />}>
-            {/* Chandransh : scene2 ke 240 WebP frames scroll up/down ke saath smoothly flow karte hain. */}
+            {/* Chandransh : scene2 ke 240 WebP frames courtyard mein lagatar smoothly aage-peeche breathe karte hain. */}
             <FrameSequenceCanvas
               name="hero"
               basePath="/frames/scene2"
               frameCount={240}
               poster={HERO_POSTER}
-              mode="scroll"
-              progress={scrollYProgress}
-              idleAmplitude={14}
-              idlePeriod={3.6}
+              mode="pingpong"
+              duration={10}
               onReady={onSceneReady}
               className="absolute inset-0 h-full w-full"
             />
