@@ -78,7 +78,8 @@ export default function Footer() {
           onClick={() => {
             // Chandransh : Private/sandboxed browsers mein sessionStorage throw kar sakta hai, isliye try/catch lagaya.
             try {
-              sessionStorage.removeItem('ashwamedha:intro-seen')
+              localStorage.removeItem('ashwamedha:intro-seen')
+              sessionStorage.setItem('ashwamedha:force-reload', '1')
             } catch {
               /* storage blocked: ignore */
             }

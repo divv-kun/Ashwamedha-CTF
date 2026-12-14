@@ -25,14 +25,53 @@ import PalaceEnvironment from './components/shared/PalaceEnvironment'
 import Threshold from './components/shared/Threshold'
 
 const SEEN_KEY = 'ashwamedha:intro-seen'
+const FORCE_KEY = 'ashwamedha:force-reload'
+
+// Chandransh : Force refresh (Ctrl+Shift+R / Cmd+Shift+R / Ctrl+F5 / Shift+F5) detect karne ke liye keydown flag set karte hain.
+if (typeof window !== 'undefined') {
+  window.addEventListener('keydown', (e) => {
+    const key = e.key?.toLowerCase()
+    const isHardReload =
+      ((e.ctrlKey || e.metaKey) && e.shiftKey && key === 'r') ||
+      ((e.ctrlKey || e.shiftKey) && e.key === 'F5')
+    if (isHardReload) {
+      try {
+        sessionStorage.setItem(FORCE_KEY, '1')
+      } catch {
+        /* private mode: ignore */
+      }
+    }
+  })
+}
+
+function isForceRefresh() {
+  try {
+    if (sessionStorage.getItem(FORCE_KEY) === '1') {
+      sessionStorage.removeItem(FORCE_KEY)
+      return true
+    }
+  } catch {
+    /* ignore */
+  }
+  const nav = performance.getEntriesByType?.('navigation')?.[0]
+  if (nav?.type === 'reload' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+    // Chandransh : Production mein force refresh HTTP cache bypass karta hai (transferSize > 0 aur deliveryType empty).
+    return nav.transferSize > 0 && nav.deliveryType !== 'cache'
+  }
+  return false
+}
 
 function shouldPlayIntro() {
-  const sp = startSpan({ step: 'app:should_play_intro', file: 'src/App.jsx', fn: 'shouldPlayIntro', line: 30 })
+  const sp = startSpan({ step: 'app:should_play_intro', file: 'src/App.jsx', fn: 'shouldPlayIntro', line: 62 })
   if (typeof window === 'undefined') {
     sp.end('fallback', { play: false, reason: 'ssr' })
     return false
   }
   const params = new URLSearchParams(window.location.search)
+  if (params.has('intro')) {
+    sp.end('ok', { play: true, reason: 'query_intro' })
+    return true
+  }
   if (params.has('nointro')) {
     sp.end('ok', { play: false, reason: 'query_nointro' })
     return false
@@ -41,9 +80,19 @@ function shouldPlayIntro() {
     sp.end('fallback', { play: false, reason: 'reduced_motion' })
     return false
   }
-  // Chandransh : Har load par intro default start hoga jab tak ?nointro ya reduced-motion na ho.
-  sp.end('ok', { play: true, reason: 'default_intro' })
-  return true
+  if (isForceRefresh()) {
+    sp.end('ok', { play: true, reason: 'force_refresh' })
+    return true
+  }
+  try {
+    sp.touch('localStorage', SEEN_KEY, 'read')
+    const seen = localStorage.getItem(SEEN_KEY) === '1'
+    sp.end('ok', { play: !seen, reason: seen ? 'cached_seen' : 'first_visit' })
+    return !seen
+  } catch {
+    sp.end('fallback', { play: true, reason: 'storage_blocked' })
+    return true
+  }
 }
 
 export default function App() {
@@ -52,10 +101,10 @@ export default function App() {
 
   const done = useCallback(() => {
     const traceId = newTrace('app:intro_done')
-    const sp = startSpan({ step: 'app:intro_done', file: 'src/App.jsx', fn: 'done', line: 61, traceId })
+    const sp = startSpan({ step: 'app:intro_done', file: 'src/App.jsx', fn: 'done', line: 98, traceId })
     try {
-      sp.touch('sessionStorage', SEEN_KEY, 'write')
-      sessionStorage.setItem(SEEN_KEY, '1')
+      sp.touch('localStorage', SEEN_KEY, 'write')
+      localStorage.setItem(SEEN_KEY, '1')
     } catch {
       /* Chandransh : Private mode mein storage error ignore karte hain */
     }
