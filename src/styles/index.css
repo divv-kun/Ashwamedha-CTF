@@ -452,24 +452,92 @@
   .lamp-pool {
     background: radial-gradient(50% 60% at 50% 0%, rgba(255, 206, 140, 0.16), transparent 70%);
   }
+  /* ── Interaction materials ──
+     Light, not motion, is the main hover cue: a lamp-warm sweep across metal
+     or vellum, a slight lift for objects that can be picked up. Transform and
+     opacity only, so nothing reflows. */
+
+  /* Put <span class="sheen" aria-hidden /> inside any .sheen-host. */
+  .sheen {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+  .sheen::before {
+    content: '';
+    position: absolute;
+    inset: -30% auto -30% 0;
+    width: 45%;
+    background: linear-gradient(100deg, transparent, rgba(255, 244, 214, 0.34) 50%, transparent);
+    mix-blend-mode: soft-light;
+    transform: translateX(-120%) skewX(-14deg);
+  }
+  .sheen-strong::before {
+    background: linear-gradient(100deg, transparent, rgba(255, 246, 222, 0.42) 50%, transparent);
+    mix-blend-mode: overlay;
+  }
+  /* A gentle rise toward the visitor, with the shadow deepening beneath. */
+  .lift {
+    transition:
+      transform 0.6s var(--ease-royal),
+      filter 0.6s var(--ease-royal),
+      box-shadow 0.6s var(--ease-royal);
+  }
+  /* A lamp-glow that rises behind an object on hover. */
+  .halo {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.7s var(--ease-royal);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .sheen-host:is(:hover, :focus-within) .sheen::before {
+      transform: translateX(340%) skewX(-14deg);
+      transition: transform 1.25s var(--ease-royal);
+    }
+    .lift:is(:hover, :focus-within) {
+      transform: translateY(-6px);
+    }
+  }
+  @media (hover: hover) {
+    .halo-host:is(:hover, :focus-within) .halo {
+      opacity: 1;
+    }
+  }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
 }
 
+/* An oil-lamp flame: it breathes taller and leans, never pulses uniformly.
+   Set transform-origin at the wick. Uneven steps keep it from looking looped. */
 @keyframes flicker {
   0%,
   100% {
-    opacity: 0.85;
-    transform: scale(1);
+    opacity: 0.94;
+    transform: scale(1, 1) skewX(0deg);
   }
-  40% {
+  13% {
     opacity: 1;
-    transform: scale(1.04);
+    transform: scale(0.97, 1.05) skewX(-1.4deg);
   }
-  70% {
-    opacity: 0.75;
-    transform: scale(0.98);
+  29% {
+    opacity: 0.9;
+    transform: scale(1.02, 0.97) skewX(0.8deg);
+  }
+  46% {
+    opacity: 1;
+    transform: scale(0.98, 1.07) skewX(-0.6deg);
+  }
+  61% {
+    opacity: 0.88;
+    transform: scale(1.01, 0.98) skewX(1.7deg);
+  }
+  83% {
+    opacity: 0.97;
+    transform: scale(0.99, 1.03) skewX(-0.9deg);
   }
 }
 

@@ -9,6 +9,7 @@ import { Map as MapIcon, Volume2, VolumeX, X } from '../shared/CraftIcons'
 import { NAV } from '../../config/navigation'
 import { useActiveSection } from '../../hooks/useActiveSection'
 import { useSound } from '../../audio/SoundContext'
+import { uiSound } from '../../audio/uiSounds'
 import { scrollToSection } from '../../utils/links'
 import { useRegister } from '../register/RegisterContext'
 import RoyalSeal from '../shared/RoyalSeal'
@@ -119,6 +120,7 @@ export default function Navigation() {
                   href={`#${n.id}`}
                   onClick={(e) => {
                     e.preventDefault()
+                    uiSound('press')
                     go(n.id)
                   }}
                   aria-current={active === n.id ? 'location' : undefined}
@@ -131,7 +133,7 @@ export default function Navigation() {
                     <motion.span
                       layoutId="nav-active"
                       className="absolute inset-x-3 -bottom-0.5 h-px bg-gold"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <span className="absolute -top-[3px] left-1/2 h-[7px] w-[7px] -translate-x-1/2 rotate-45 border border-gold bg-charcoal" />
                     </motion.span>
@@ -152,7 +154,10 @@ export default function Navigation() {
             </button>
             <button
               ref={mapTriggerRef}
-              onClick={() => setMapOpen(true)}
+              onClick={() => {
+                uiSound('brass')
+                setMapOpen(true)
+              }}
               aria-label="Open the Royal Map"
               aria-expanded={mapOpen}
               className="flex h-10 items-center gap-2 rounded-full border border-gold/30 px-3 text-gold-warm transition-colors hover:border-gold sm:px-4"

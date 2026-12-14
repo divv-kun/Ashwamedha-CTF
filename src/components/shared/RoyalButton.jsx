@@ -1,16 +1,19 @@
 import { forwardRef } from 'react'
 import { useMagnetic } from '../../hooks/useMagnetic'
-import { sound } from '../../audio/soundEngine'
+import { uiSound } from '../../audio/uiSounds'
 import { safeExternalUrl } from '../../config/ctfdConfig'
 
+// Pressing sinks the button a pixel into its setting rather than shrinking it.
 const base =
-  'group relative inline-flex items-center justify-center gap-3 overflow-hidden type-ui transition-[color,background-color,border-color,box-shadow,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50'
+  'group relative inline-flex items-center justify-center gap-3 overflow-hidden type-ui transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-500 ease-[cubic-bezier(.22,1,.36,1)] active:translate-y-px active:duration-100 focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:opacity-50'
 
+// Each surface carries a second ruled line inside its edge, like an inlaid border.
 const variants = {
   primary:
-    'border border-brass-light/80 bg-linear-to-b from-[#6e1d2b] to-maroon text-gold-warm shadow-[inset_0_1px_0_rgba(255,228,186,.15),0_10px_24px_-14px_rgba(0,0,0,.9)] hover:border-gold-warm hover:text-ivory',
-  ghost: 'border border-brass/70 text-sand hover:border-brass-light hover:text-ivory',
-  gold: 'bg-linear-to-b from-brass-light to-brass text-charcoal hover:from-gold-warm',
+    'border border-brass-light/80 bg-linear-to-b from-[#6e1d2b] to-maroon text-gold-warm shadow-[inset_0_1px_0_rgba(255,228,186,.15),inset_0_0_0_3px_#4a101b,inset_0_0_0_4px_rgba(205,176,122,.28),0_10px_24px_-14px_rgba(0,0,0,.9)] hover:border-gold-warm hover:text-ivory hover:shadow-[inset_0_1px_0_rgba(255,228,186,.2),inset_0_0_0_3px_#4a101b,inset_0_0_0_4px_rgba(205,176,122,.5),0_0_22px_-6px_rgba(205,176,122,.35),0_10px_24px_-14px_rgba(0,0,0,.9)] active:shadow-[inset_0_2px_6px_rgba(0,0,0,.55),inset_0_0_0_3px_#4a101b,inset_0_0_0_4px_rgba(205,176,122,.4)]',
+  ghost:
+    'border border-brass/70 text-sand shadow-[inset_0_0_0_3px_transparent,inset_0_0_0_4px_rgba(176,141,79,.18)] hover:border-brass-light hover:text-ivory hover:shadow-[inset_0_0_0_3px_transparent,inset_0_0_0_4px_rgba(176,141,79,.38)]',
+  gold: 'bg-linear-to-b from-brass-light to-brass text-charcoal shadow-[inset_0_1px_0_rgba(255,244,214,.5),inset_0_0_0_3px_rgba(0,0,0,0),inset_0_0_0_4px_rgba(60,38,14,.3)] hover:from-gold-warm',
 }
 
 const sizes = {
@@ -22,13 +25,11 @@ const sizes = {
 function Inner({ children, variant }) {
   return (
     <>
-      {/* travelling gold border light */}
-      {variant !== 'gold' && (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-gold-warm/15 to-transparent transition-transform duration-1000 group-hover:translate-x-full"
-        />
-      )}
+      {/* lamplight passing across the face on hover */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-gold-warm/15 to-transparent motion-safe:transition-transform motion-safe:duration-1000 group-hover:translate-x-full group-focus-visible:translate-x-full"
+      />
       <span className="relative z-10 flex items-center gap-3">{children}</span>
     </>
   )
@@ -42,10 +43,10 @@ const RoyalButton = forwardRef(function RoyalButton(
   { children, href, variant = 'primary', size = 'md', magnetic = false, className = '', onClick, ...rest },
   _ref,
 ) {
-  const mag = useMagnetic(magnetic ? 0.22 : 0)
+  const mag = useMagnetic(magnetic ? 0.12 : 0)
   const cls = `${base} ${variants[variant]} ${sizes[size]} ${className}`
   const handle = (e) => {
-    sound.tick()
+    uiSound('press')
     onClick?.(e)
   }
   const wrap = (el) => (magnetic ? <span ref={mag} className="inline-block will-change-transform">{el}</span> : el)

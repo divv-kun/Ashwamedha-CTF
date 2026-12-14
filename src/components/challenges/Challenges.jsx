@@ -5,7 +5,7 @@ import SectionHeading from '../shared/SectionHeading'
 import ChamberEmblem from './ChamberEmblems'
 import StoneCrown from '../shared/StoneCrown'
 import { challengeConfig } from '../../config/challengeConfig'
-import { sound } from '../../audio/soundEngine'
+import { uiSound } from '../../audio/uiSounds'
 import './gallery.css'
 
 // Related disciplines share a threshold. Each keeps its own account and seal.
@@ -26,7 +26,7 @@ function Chamber({ domains, index, selected, onSelect }) {
         aria-controls="chamber-detail"
         className="royal-gate"
         onClick={() => {
-          sound.chime()
+          if (!selected) uiSound('brass')
           onSelect(main.id)
         }}
       >
