@@ -247,6 +247,8 @@ export default function Hero({ ready }) {
               poster={HERO_POSTER}
               mode="scroll"
               progress={scrollYProgress}
+              idleAmplitude={14}
+              idlePeriod={3.6}
               onReady={onSceneReady}
               className="absolute inset-0 h-full w-full"
             />

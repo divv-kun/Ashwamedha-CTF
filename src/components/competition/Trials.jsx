@@ -153,6 +153,8 @@ function PinnedCorridor({ next }) {
               poster="/frames/scene3/f_001.webp"
               mode="scroll"
               progress={scrollYProgress}
+              idleAmplitude={5}
+              idlePeriod={2.8}
               className="h-full w-full"
             />
           </ErrorBoundary>

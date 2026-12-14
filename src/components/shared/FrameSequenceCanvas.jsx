@@ -49,6 +49,8 @@ export default function FrameSequenceCanvas({
   progress, // Framer MotionValue (0..1)
   duration = 4.0,
   clock, // { start: number | null }
+  idleAmplitude = 8, // Chandransh : User ruk jaaye toh to-and-fro kitne frames breathe karein.
+  idlePeriod = 3.2, // seconds per full to-and-fro cycle
   onStart,
   onReady,
   onError,
@@ -237,25 +239,53 @@ export default function FrameSequenceCanvas({
     let currentPos = 0
     let lastDrawnIdx = -1
     let lastWindowCenter = -999
+    let lastRatio = progress?.get?.() ?? 0
+    let lastScrollTime = performance.now()
+    let idleBlend = 0
     let started = false
     let raf = 0
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false
 
     const loop = () => {
       if (inView && !document.hidden) {
+        const now = performance.now()
         if (mode === 'time') {
           if (clock && clock.start == null && firstReady) {
-            clock.start = performance.now()
+            clock.start = now
             if (!started) {
               started = true
               onStart?.()
             }
           }
-          const elapsed = clock?.start != null ? (performance.now() - clock.start) / 1000 : 0
+          const elapsed = clock?.start != null ? (now - clock.start) / 1000 : 0
           const ratio = Math.min(1, Math.max(0, elapsed / duration))
           currentPos = ratio * (frameCount - 1)
         } else {
           const ratio = Math.min(1, Math.max(0, progress?.get?.() ?? 0))
-          const targetIdx = ratio * (frameCount - 1)
+          if (Math.abs(ratio - lastRatio) > 0.0004) {
+            lastRatio = ratio
+            lastScrollTime = now
+          }
+
+          const baseIdx = ratio * (frameCount - 1)
+          const idleMs = now - lastScrollTime
+          const canIdle = !reduceMotion && idleAmplitude > 0 && idleMs > 450
+          idleBlend += ((canIdle ? 1 : 0) - idleBlend) * 0.06
+
+          let offset = 0
+          if (idleBlend > 0.01) {
+            const phase = ((idleMs - 450) / 1000) * ((Math.PI * 2) / idlePeriod)
+            // Chandransh : Edges par bhi smooth to-and-fro dikhe isliye 0..1 wave use karte hain jab boundary paas ho.
+            if (baseIdx < idleAmplitude) {
+              offset = (0.5 - 0.5 * Math.cos(phase)) * idleAmplitude * idleBlend
+            } else if (baseIdx > frameCount - 1 - idleAmplitude) {
+              offset = -(0.5 - 0.5 * Math.cos(phase)) * idleAmplitude * idleBlend
+            } else {
+              offset = Math.sin(phase) * idleAmplitude * idleBlend
+            }
+          }
+
+          const targetIdx = Math.min(frameCount - 1, Math.max(0, baseIdx + offset))
           currentPos += (targetIdx - currentPos) * 0.25
           if (Math.abs(targetIdx - currentPos) < 0.04) currentPos = targetIdx
         }
@@ -281,7 +311,7 @@ export default function FrameSequenceCanvas({
       ro.disconnect()
       io.disconnect()
     }
-  }, [clock, duration, firstReady, frameCount, mode, onStart, progress])
+  }, [clock, duration, firstReady, frameCount, idleAmplitude, idlePeriod, mode, onStart, progress])
 
   return (
     <div ref={wrapRef} className={`relative overflow-hidden bg-[#120b08] ${className}`} aria-hidden="true">

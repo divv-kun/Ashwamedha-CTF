@@ -191,6 +191,8 @@ function ScrollIntroStage({ onReady, onError, onFinish }) {
             poster="/frames/scene1b/f_001.webp"
             mode="scroll"
             progress={scrollYProgress}
+            idleAmplitude={4}
+            idlePeriod={2.6}
             onReady={onReady}
             onError={onError}
             className="absolute inset-0 h-full w-full"
